@@ -4,17 +4,31 @@ import { message } from "antd";
 import axios from "axios";
 import { columnsRender, Expand, getUser, userLogin } from "./authfunctions/userLogin";
 
-const userToken = localStorage.getItem("userToken")
-  ? localStorage.getItem("userToken", "role")
-  : null;
+const MOCK_PLACEHOLDER_TOKEN = "mock-token";
+
+function safeJsonParse(value) {
+  try {
+    return value ? JSON.parse(value) : null;
+  } catch {
+    return null;
+  }
+}
+
+const storedToken = localStorage.getItem("userToken");
+const storedUserRaw = localStorage.getItem("user");
+const storedSubscriptionRaw = localStorage.getItem("subscriptionData");
+
+const hasRealToken = Boolean(storedToken && storedToken !== MOCK_PLACEHOLDER_TOKEN);
+const storedUser = hasRealToken ? safeJsonParse(storedUserRaw) : null;
+const storedSubscription = hasRealToken ? safeJsonParse(storedSubscriptionRaw) : null;
 
 const initialState = {
-  loading: true,
+  loading: false,
   columns: [],
-  user: JSON.parse(localStorage.getItem("user")),
-  userToken: localStorage.getItem("userToken"),
-  isAuthenticated: false,
-  subscriptionData: JSON.parse(localStorage.getItem("subscriptionData")),
+  user: storedUser,
+  userToken: hasRealToken ? storedToken : null,
+  isAuthenticated: Boolean(hasRealToken && storedUser),
+  subscriptionData: storedSubscription,
 };
 
 const userSlice = createSlice({

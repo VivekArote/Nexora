@@ -36,6 +36,104 @@ function pickAuthUser() {
   return users.find((u) => u.userType === "System") || users[0] || null;
 }
 
+const ALL_MODULE_NAMES = [
+  "Lead",
+  "Meeting",
+  "Call",
+  "Task",
+  "Product",
+  "Deal",
+  "Quotation",
+  "TICKET",
+  "User-Role",
+  "System-User",
+  "Client-User",
+  "Lead-Status",
+  "Company-Master",
+  "Product-Type",
+  "Industry-Type",
+  "Type of Buyer",
+  "Report",
+  "Email-Template",
+  "Rating",
+  "Dynamic-Fields",
+];
+
+const MOCK_LOGIN_PASSWORDS = {
+  admin: "admin123",
+  sales1: "sales123",
+  support1: "support123",
+  client1: "client123",
+};
+
+function buildSeededPermissions() {
+  return ALL_MODULE_NAMES.map((modelName) => ({
+    modelName,
+    read: true,
+    write: true,
+    create: true,
+    update: true,
+    delete: true,
+    special: false,
+  }));
+}
+
+function buildSeededFeatures() {
+  return ALL_MODULE_NAMES.map((name) => ({
+    name,
+    description: "",
+  }));
+}
+
+function enrichAuthUser(user) {
+  const permissions = buildSeededPermissions();
+  const featuresMasterIds = buildSeededFeatures();
+
+  const roleObj =
+    user?.role && typeof user.role === "object"
+      ? user.role
+      : {
+          _id: user?.role || "role_mock",
+          name: user?.role === "role_admin" ? "SystemAdmin" : String(user?.role || "User"),
+        };
+
+  return {
+    ...user,
+    email: user?.email || "demo@nexora.local",
+    companyMaster: user?.companyMaster || { name: "Nexora" },
+    role: {
+      ...roleObj,
+      permissions: Array.isArray(roleObj?.permissions) && roleObj.permissions.length ? roleObj.permissions : permissions,
+    },
+    plan:
+      user?.plan && Array.isArray(user.plan.featuresMasterIds) && user.plan.featuresMasterIds.length
+        ? user.plan
+        : { ...(user?.plan || {}), featuresMasterIds },
+  };
+}
+
+function findAuthUserByUsername(username) {
+  const normalized = String(username || "").trim().toLowerCase();
+  if (!normalized) return null;
+  return mockDb
+    .list("users")
+    .find((u) => String(u?.username || "").trim().toLowerCase() === normalized) || null;
+}
+
+function tokenToUserId(token) {
+  const value = String(token || "").trim();
+  const prefix = "mock_access_token_";
+  if (!value.startsWith(prefix)) return null;
+  return value.slice(prefix.length) || null;
+}
+
+function authHeaderToToken(headers) {
+  const h = headers || {};
+  const raw = h.Authorization || h.authorization || "";
+  const match = String(raw).match(/^\s*Bearer\s+(.+)\s*$/i);
+  return match ? match[1] : null;
+}
+
 function paginate(items, query) {
   const pageRaw = query?.page;
   const page = Math.max(1, Number(pageRaw || 1));
@@ -124,13 +222,23 @@ export async function mockRequest(request, { delayMs = DEFAULT_DELAY_MS, errorRa
   // -------------------- AUTH --------------------
   if (path === "/auth/login" || path === "/auth/login/") {
     if (method !== "POST") return badRequest("Unsupported method");
-    const user = pickAuthUser();
-    if (!user) return unauthorized("No mock user available");
+    const username = body?.username;
+    const password = body?.password;
+
+    const user = findAuthUserByUsername(username);
+    if (!user) return unauthorized("Invalid credentials");
+
+    const expectedPassword = MOCK_LOGIN_PASSWORDS[String(user.username || "").toLowerCase()];
+    if (!expectedPassword || String(password || "") !== expectedPassword) {
+      return unauthorized("Invalid credentials");
+    }
+
+    const accessToken = `mock_access_token_${user._id}`;
     return ok({
       data: {
-        accessToken: "mock_access_token",
+        accessToken,
         refreshToken: "mock_refresh_token",
-        user,
+        user: enrichAuthUser(user),
         subscriptions: [],
         subscriptionStatus: "active",
       },
@@ -138,11 +246,15 @@ export async function mockRequest(request, { delayMs = DEFAULT_DELAY_MS, errorRa
   }
 
   if (path === "/auth/verify") {
-    const user = pickAuthUser();
+    const token = authHeaderToToken(request?.headers);
+    const userIdFromToken = tokenToUserId(token);
+    const user = userIdFromToken
+      ? mockDb.findById("users", userIdFromToken)
+      : pickAuthUser();
     if (!user) return unauthorized("No mock user available");
     return ok({
       data: {
-        user,
+        user: enrichAuthUser(user),
         subscriptions: [],
         subscriptionStatus: "active",
       },

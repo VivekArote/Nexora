@@ -1,10 +1,12 @@
-import React from "react";
-import { Navigate, Route, Routes } from "react-router-dom";
+import React, { useEffect } from "react";
+import { Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
 
 import Header from "./components/navbar/Header";
 import MainSidebar from "./components/sidebar/MainSidebar";
 import Dashboard from "./pages/dashboard/Dashboard";
 import Error404 from "./pages/404/Error404";
+import Login from "./pages/login/Login";
 
 import Lead from "./pages/lead/Lead";
 import CreateLead from "./pages/lead/form/CreateLead";
@@ -48,73 +50,137 @@ import TypeOfProductType from "./pages/productType/TypeOfProductType";
 import IndustryType from "./pages/industry-type/IndustryType";
 import TypeOfBuyer from "./pages/typeOfBuyer/TypeOfBuyer";
 
+import { getUser } from "./features/authfunctions/userLogin";
+
+const MOCK_PLACEHOLDER_TOKEN = "mock-token";
+
+function RequireAuth() {
+  const { userToken, loading } = useSelector((state) => state.user);
+  const dispatch = useDispatch();
+
+  const token = userToken || localStorage.getItem("userToken");
+  const hasValidToken = Boolean(token && token !== MOCK_PLACEHOLDER_TOKEN);
+  const hasUser = Boolean(localStorage.getItem("user"));
+
+  useEffect(() => {
+    if (hasValidToken && !hasUser && !loading) {
+      dispatch(getUser());
+    }
+  }, [dispatch, hasValidToken, hasUser, loading]);
+
+  if (!hasValidToken) return <Navigate to="/login" replace />;
+  if (!hasUser) return null;
+  if (loading) return null;
+  return <Outlet />;
+}
+
+function PublicOnly({ children }) {
+  const { userToken, isAuthenticated } = useSelector((state) => state.user);
+  const token = userToken || localStorage.getItem("userToken");
+  const hasValidToken = Boolean(token && token !== MOCK_PLACEHOLDER_TOKEN);
+
+  if (isAuthenticated || hasValidToken) {
+    return <Navigate to="/dashboard" replace />;
+  }
+  return children;
+}
+
 function App() {
+  const location = useLocation();
+  const isLoginRoute = location.pathname === "/login";
+  const dispatch = useDispatch();
+
+  useEffect(() => {
+    const token = localStorage.getItem("userToken");
+    if (token === MOCK_PLACEHOLDER_TOKEN) {
+      localStorage.removeItem("userToken");
+      localStorage.removeItem("user");
+      localStorage.removeItem("subscriptionData");
+      return;
+    }
+
+    if (token) {
+      dispatch(getUser());
+    }
+  }, [dispatch]);
+
   return (
     <div className="min-h-screen flex">
-      <MainSidebar />
+      {!isLoginRoute && <MainSidebar />}
       <div className="flex-1 min-w-0 flex flex-col">
-        <Header />
+        {!isLoginRoute && <Header />}
 
         <main className="flex-1 min-w-0 overflow-auto">
           <Routes>
-            <Route path="/" element={<Navigate to="/dashboard" replace />} />
-            <Route path="/dashboard" element={<Dashboard />} />
-
-            {/* Leads */}
-            <Route path="/leads" element={<Lead />} />
-            <Route path="/leads/create" element={<CreateLead />} />
-            <Route path="/leads/create/:id" element={<MainLead />} />
-            <Route path="/leads/:id" element={<MainLeadView />} />
-
-            {/* Meetings */}
-            <Route path="/meetings" element={<Meeting />} />
-            <Route path="/meetings/:id" element={<MainMeeting />} />
-
-            {/* Calls */}
-            <Route path="/calls" element={<Call />} />
-
-            {/* Tasks */}
-            <Route path="/tasks" element={<Task />} />
-            <Route path="/tasks/create" element={<CreateTask />} />
-            <Route path="/tasks/create/:id" element={<MainTask />} />
-
-            {/* Products */}
-            <Route path="/products" element={<Product />} />
-
-            {/* General Settings */}
-            <Route path="/leads-status" element={<LeadStatus />} />
-            <Route path="/leads-status/create" element={<CreateLeadStatus />} />
-            <Route path="/leads-status/create/:id" element={<MainLeadStatus />} />
-            <Route path="/product-type" element={<TypeOfProductType />} />
-            <Route path="/industry-type" element={<IndustryType />} />
-            <Route path="/type-of-buyer" element={<TypeOfBuyer />} />
-
-            {/* Deals */}
-            <Route path="/deals" element={<DealOverview insideLead={true} />} />
-            <Route path="/deals/create" element={<CreateDeal />} />
-            <Route path="/deals/create/:id" element={<MainDeal />} />
-            <Route path="/deals/:id" element={<MainDealView />} />
-
-            {/* Tickets */}
-            <Route path="/tickets" element={<Ticket />} />
-            <Route path="/tickets/create" element={<CreateTicket />} />
-            <Route path="/tickets/create/:id" element={<MainTicket />} />
-            <Route path="/tickets/:id" element={<MainTicket />} />
-
-            {/* User Settings */}
-            <Route path="/user-role" element={<UserRole />} />
-            <Route path="/user-role/create" element={<CreateUserRole />} />
-            <Route path="/user-role/create/:id" element={<MainUserRole />} />
-
             <Route
-              path="/system-users"
-              element={<User type="System User" type_search="System" />}
+              path="/login"
+              element={
+                <PublicOnly>
+                  <Login />
+                </PublicOnly>
+              }
             />
-            <Route path="/system-users/create" element={<Register />} />
-            <Route path="/system-users/create/:id" element={<MainUsers type="System User" />} />
-            <Route path="/system-users/details/:id" element={<UserDetails />} />
 
-            <Route path="*" element={<Error404 />} />
+            <Route element={<RequireAuth />}>
+              <Route path="/" element={<Navigate to="/dashboard" replace />} />
+              <Route path="/dashboard" element={<Dashboard />} />
+
+              {/* Leads */}
+              <Route path="/leads" element={<Lead />} />
+              <Route path="/leads/create" element={<CreateLead />} />
+              <Route path="/leads/create/:id" element={<MainLead />} />
+              <Route path="/leads/:id" element={<MainLeadView />} />
+
+              {/* Meetings */}
+              <Route path="/meetings" element={<Meeting />} />
+              <Route path="/meetings/:id" element={<MainMeeting />} />
+
+              {/* Calls */}
+              <Route path="/calls" element={<Call />} />
+
+              {/* Tasks */}
+              <Route path="/tasks" element={<Task />} />
+              <Route path="/tasks/create" element={<CreateTask />} />
+              <Route path="/tasks/create/:id" element={<MainTask />} />
+
+              {/* Products */}
+              <Route path="/products" element={<Product />} />
+
+              {/* General Settings */}
+              <Route path="/leads-status" element={<LeadStatus />} />
+              <Route path="/leads-status/create" element={<CreateLeadStatus />} />
+              <Route path="/leads-status/create/:id" element={<MainLeadStatus />} />
+              <Route path="/product-type" element={<TypeOfProductType />} />
+              <Route path="/industry-type" element={<IndustryType />} />
+              <Route path="/type-of-buyer" element={<TypeOfBuyer />} />
+
+              {/* Deals */}
+              <Route path="/deals" element={<DealOverview insideLead={true} />} />
+              <Route path="/deals/create" element={<CreateDeal />} />
+              <Route path="/deals/create/:id" element={<MainDeal />} />
+              <Route path="/deals/:id" element={<MainDealView />} />
+
+              {/* Tickets */}
+              <Route path="/tickets" element={<Ticket />} />
+              <Route path="/tickets/create" element={<CreateTicket />} />
+              <Route path="/tickets/create/:id" element={<MainTicket />} />
+              <Route path="/tickets/:id" element={<MainTicket />} />
+
+              {/* User Settings */}
+              <Route path="/user-role" element={<UserRole />} />
+              <Route path="/user-role/create" element={<CreateUserRole />} />
+              <Route path="/user-role/create/:id" element={<MainUserRole />} />
+
+              <Route
+                path="/system-users"
+                element={<User type="System User" type_search="System" />}
+              />
+              <Route path="/system-users/create" element={<Register />} />
+              <Route path="/system-users/create/:id" element={<MainUsers type="System User" />} />
+              <Route path="/system-users/details/:id" element={<UserDetails />} />
+
+              <Route path="*" element={<Error404 />} />
+            </Route>
           </Routes>
         </main>
       </div>

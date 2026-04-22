@@ -7,6 +7,9 @@ import MainSidebar from "./components/sidebar/MainSidebar";
 import Dashboard from "./pages/dashboard/Dashboard";
 import Error404 from "./pages/404/Error404";
 import Login from "./pages/login/Login";
+import ForgotPassword from "./pages/forgot-password/ForgotPassword";
+import VerifyOTP from "./pages/forgot-password/VerifyOTP";
+import ResetPassword from "./pages/forgot-password/ResetPassword";
 
 import Lead from "./pages/lead/Lead";
 import CreateLead from "./pages/lead/form/CreateLead";
@@ -87,7 +90,14 @@ function PublicOnly({ children }) {
 
 function App() {
   const location = useLocation();
-  const isLoginRoute = location.pathname === "/login";
+  const authRoutes = new Set([
+    "/login",
+    "/register",
+    "/forgot-password",
+    "/verify-otp",
+    "/reset-password",
+  ]);
+  const isAuthRoute = authRoutes.has(location.pathname);
   const dispatch = useDispatch();
 
   useEffect(() => {
@@ -106,9 +116,9 @@ function App() {
 
   return (
     <div className="min-h-screen flex">
-      {!isLoginRoute && <MainSidebar />}
+      {!isAuthRoute && <MainSidebar />}
       <div className="flex-1 min-w-0 flex flex-col">
-        {!isLoginRoute && <Header />}
+        {!isAuthRoute && <Header />}
 
         <main className="flex-1 min-w-0 overflow-auto">
           <Routes>
@@ -120,6 +130,19 @@ function App() {
                 </PublicOnly>
               }
             />
+
+            <Route
+              path="/register"
+              element={
+                <PublicOnly>
+                  <Register />
+                </PublicOnly>
+              }
+            />
+
+            <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/verify-otp" element={<VerifyOTP />} />
+            <Route path="/reset-password" element={<ResetPassword />} />
 
             <Route element={<RequireAuth />}>
               <Route path="/" element={<Navigate to="/dashboard" replace />} />

@@ -1,0 +1,125 @@
+import React from "react";
+import { Navigate, Route, Routes } from "react-router-dom";
+
+import Header from "./components/navbar/Header";
+import MainSidebar from "./components/sidebar/MainSidebar";
+import Dashboard from "./pages/dashboard/Dashboard";
+import Error404 from "./pages/404/Error404";
+
+import Lead from "./pages/lead/Lead";
+import CreateLead from "./pages/lead/form/CreateLead";
+import MainLead from "./pages/lead/form/MainLead";
+import MainLeadView from "./pages/lead/view/MainLeadView";
+
+import Meeting from "./pages/meeting/Meeting";
+import MainMeeting from "./pages/meeting/form/MainMeeting";
+
+import Call from "./pages/call/Call";
+
+import Task from "./pages/task/Task";
+import CreateTask from "./pages/task/form/CreateTask";
+import MainTask from "./pages/task/form/MainTask";
+
+import Product from "./pages/product/Product";
+
+import DealOverview from "./pages/deal/DealOverview";
+import CreateDeal from "./pages/deal/form/CreateDeal";
+import MainDeal from "./pages/deal/form/MainDeal";
+import MainDealView from "./pages/deal/view/MainDealView";
+
+import Ticket from "./pages/ticket/Ticket";
+import CreateTicket from "./pages/ticket/CreateTicket";
+import MainTicket from "./pages/ticket/MainTicket";
+
+import UserRole from "./pages/user-role/UserRole";
+import CreateUserRole from "./pages/user-role/form/CreateUserRole";
+import MainUserRole from "./pages/user-role/form/MainUserRole";
+
+import User from "./pages/users/User";
+import MainUsers from "./pages/users/form/MainUsers";
+import Register from "./pages/register/Register";
+import UserDetails from "./pages/users/UserDetails";
+
+// General Settings
+import LeadStatus from "./pages/lead-status/LeadStatus";
+import CreateLeadStatus from "./pages/lead-status/form/CreateLeadStatus";
+import MainLeadStatus from "./pages/lead-status/form/MainLeadStatus";
+import TypeOfProductType from "./pages/productType/TypeOfProductType";
+import IndustryType from "./pages/industry-type/IndustryType";
+import TypeOfBuyer from "./pages/typeOfBuyer/TypeOfBuyer";
+
+function App() {
+  return (
+    <div className="min-h-screen flex">
+      <MainSidebar />
+      <div className="flex-1 min-w-0 flex flex-col">
+        <Header />
+
+        <main className="flex-1 min-w-0 overflow-auto">
+          <Routes>
+            <Route path="/" element={<Navigate to="/dashboard" replace />} />
+            <Route path="/dashboard" element={<Dashboard />} />
+
+            {/* Leads */}
+            <Route path="/leads" element={<Lead />} />
+            <Route path="/leads/create" element={<CreateLead />} />
+            <Route path="/leads/create/:id" element={<MainLead />} />
+            <Route path="/leads/:id" element={<MainLeadView />} />
+
+            {/* Meetings */}
+            <Route path="/meetings" element={<Meeting />} />
+            <Route path="/meetings/:id" element={<MainMeeting />} />
+
+            {/* Calls */}
+            <Route path="/calls" element={<Call />} />
+
+            {/* Tasks */}
+            <Route path="/tasks" element={<Task />} />
+            <Route path="/tasks/create" element={<CreateTask />} />
+            <Route path="/tasks/create/:id" element={<MainTask />} />
+
+            {/* Products */}
+            <Route path="/products" element={<Product />} />
+
+            {/* General Settings */}
+            <Route path="/leads-status" element={<LeadStatus />} />
+            <Route path="/leads-status/create" element={<CreateLeadStatus />} />
+            <Route path="/leads-status/create/:id" element={<MainLeadStatus />} />
+            <Route path="/product-type" element={<TypeOfProductType />} />
+            <Route path="/industry-type" element={<IndustryType />} />
+            <Route path="/type-of-buyer" element={<TypeOfBuyer />} />
+
+            {/* Deals */}
+            <Route path="/deals" element={<DealOverview insideLead={true} />} />
+            <Route path="/deals/create" element={<CreateDeal />} />
+            <Route path="/deals/create/:id" element={<MainDeal />} />
+            <Route path="/deals/:id" element={<MainDealView />} />
+
+            {/* Tickets */}
+            <Route path="/tickets" element={<Ticket />} />
+            <Route path="/tickets/create" element={<CreateTicket />} />
+            <Route path="/tickets/create/:id" element={<MainTicket />} />
+            <Route path="/tickets/:id" element={<MainTicket />} />
+
+            {/* User Settings */}
+            <Route path="/user-role" element={<UserRole />} />
+            <Route path="/user-role/create" element={<CreateUserRole />} />
+            <Route path="/user-role/create/:id" element={<MainUserRole />} />
+
+            <Route
+              path="/system-users"
+              element={<User type="System User" type_search="System" />}
+            />
+            <Route path="/system-users/create" element={<Register />} />
+            <Route path="/system-users/create/:id" element={<MainUsers type="System User" />} />
+            <Route path="/system-users/details/:id" element={<UserDetails />} />
+
+            <Route path="*" element={<Error404 />} />
+          </Routes>
+        </main>
+      </div>
+    </div>
+  );
+}
+
+export default App;

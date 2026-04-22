@@ -391,6 +391,16 @@ const Login = () => {
                     </div>
                   )}
 
+                  <div className="text-sm text-center">
+                    <span className="text-gray-600">Don’t have an account? </span>
+                    <span
+                      onClick={() => navigate("/register")}
+                      className="font-semibold text-indigo-600 hover:text-indigo-500 cursor-pointer"
+                    >
+                      Register
+                    </span>
+                  </div>
+
                   {/* Hidden div for Google Sign-In button rendering */}
                   <div className="flex justify-center">
                   <div

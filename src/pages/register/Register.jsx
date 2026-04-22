@@ -138,36 +138,36 @@ const Register = ({ formData }) => {
         type={"update"}
         navigateTo={"/system-users"}
       />
-      <div className="flex min-h-full flex-1 flex-col justify-center  lg:px-8">
-        <div className="sm:mx-auto sm:w-full sm:max-w-sm">
-          {/* <img
-                        className="mx-auto h-10 w-auto"
-                        src={KsLogo}
-                        alt="Your Company"
-                    /> */}
-          <h2 className=" text-center text-2xl font-bold leading-9 tracking-tight text-gray-900">
-            Register your account
-          </h2>
-        </div>
+      <div className="flex min-h-[80vh] flex-1 flex-col justify-center items-center px-4 sm:px-6 lg:px-8">
+        <h2 className="text-center text-3xl font-semibold leading-9 tracking-tight text-gray-900">
+          Nexora
+        </h2>
 
-        <div className="mt-10 sm:mx-auto sm:w-full ">
-          <Formik
-            initialValues={formData?._id ? formData : initialValues}
-            validationSchema={userSchema}
-            onSubmit={(values) =>
-              handleFormSubmit({
-                values,
-                formData,
-                createUser,
-                updateUser,
-                passChange,
-                user,
-              })
-            }
-          >
-            {({ isSubmitting, setFieldValue, errors }) => (
-              <Form className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-                {console.log(errors)}
+        <div className="mt-6 px-6 w-full max-w-3xl rounded-lg py-6 lg:px-8 shadow dark:border dark:bg-gray-lightest backdrop-blur-sm hover:backdrop-blur-lg dark:border-gray-200">
+          <div className="sm:mx-auto sm:w-full">
+            <h2 className="text-center text-2xl font-medium leading-9 tracking-tight text-gray-900">
+              Register your account
+            </h2>
+          </div>
+
+          <div className="mt-8 sm:mx-auto sm:w-full">
+            <Formik
+              initialValues={formData?._id ? formData : initialValues}
+              validationSchema={userSchema}
+              onSubmit={(values) =>
+                handleFormSubmit({
+                  values,
+                  formData,
+                  createUser,
+                  updateUser,
+                  passChange,
+                  user,
+                })
+              }
+            >
+              {({ isSubmitting, setFieldValue, errors }) => (
+                <Form className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                  {console.log(errors)}
                 <div>
                   <label
                     htmlFor="username"
@@ -360,16 +360,17 @@ const Register = ({ formData }) => {
                   </>
                 ) : null}
 
-                <div className="col-span-2 flex justify-end mt-6">
+                <div className="col-span-1 sm:col-span-2 flex justify-end mt-2">
                   <FormButtons
                     isLoading={GetUserResponse?.isLoading || GetUpdateUserResponse?.isLoading}
                     onCancel={handlcancel}
                     isUpdate={!!formData?._id}
                   />
                 </div>
-              </Form>
-            )}
-          </Formik>
+                </Form>
+              )}
+            </Formik>
+          </div>
         </div>
       </div>
     </>

@@ -1,6 +1,6 @@
 // Login.jsx
 import React, { useState } from "react";
-import KsLogo from "../../assets/kslogos.png";
+import KsLogo from "../../assets/logo.png";
 import * as yup from "yup";
 import { Formik, Form, Field, ErrorMessage } from "formik";
 import {

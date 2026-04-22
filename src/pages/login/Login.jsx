@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import KsLogo from "../../assets/kslogos.png";
+import KsLogo from "../../assets/logo.png";
 // import { userLogin } from "../../features/userSlice";
 import { useDispatch, useSelector } from "react-redux";
 import * as yup from "yup";

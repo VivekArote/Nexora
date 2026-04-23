@@ -61,7 +61,6 @@ const user_role_string = "user_role_string";
 const task_string = "task_string";
 const product_string = "product_string";
 const deal_string = "deal_string";
-const company_master_string = "company_master_string";
 const meeting_string = "meeting_string";
 const quotation_string = "quotation_string";
 const call_string = "call_string";
@@ -339,13 +338,6 @@ export const ProductString = (newPage) => {
 export const DealString = (newPage) => {
   return {
     type: deal_string,
-    payload: newPage,
-  };
-};
-
-export const CompanyMasterString = (newPage) => {
-  return {
-    type: company_master_string,
     payload: newPage,
   };
 };
@@ -753,9 +745,6 @@ const remainingSlice = createSlice({
       })
       .addCase(product_string, (state, action) => {
         state.product_string = action.payload;
-      })
-      .addCase(company_master_string, (state, action) => {
-        state.company_master_string = action.payload;
       })
       .addCase(deal_string, (state, action) => {
         state.deal_string = action.payload;

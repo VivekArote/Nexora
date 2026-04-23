@@ -281,41 +281,43 @@ if(GetUpdateUserResponse?.isSuccess){
         type={"update"}
         // cancel={dispatch(getUser())}
       />
-      <ModuleHeader
-        filterObj={task_filter}
-        filterString={task_string}
-        dispatchSearchFun={TaskString}
-        filter={true}
-        handleCreate={handleCreate}
-        title={"Task"}
-        disabled={checkAccess(user, modelName, "write") || hasFeature(user, modelName)}
-      />
-      {console.log(user?.taskKanban)}
-      <Button style={{marginBottom:"10px"}} onClick={() => handleKanbanView()}>
-        View {!user?.taskKanban ? <>Kanban</> : <>Table</>}
-      </Button>
+      <div className="feature-table-layout">
+        <ModuleHeader
+          filterObj={task_filter}
+          filterString={task_string}
+          dispatchSearchFun={TaskString}
+          filter={true}
+          handleCreate={handleCreate}
+          title={"Task"}
+          disabled={checkAccess(user, modelName, "write") || hasFeature(user, modelName)}
+        />
+        {console.log(user?.taskKanban)}
+        <Button style={{marginBottom:"10px"}} onClick={() => handleKanbanView()}>
+          View {!user?.taskKanban ? <>Kanban</> : <>Table</>}
+        </Button>
 
-      {user?.taskKanban&&data?.length>0 ? (
+        {user?.taskKanban&&data?.length>0 ? (
 
-        <TaskKanban dataMain={data} fetch={fetch} isLoading={isLoading}/>
-      ) : (
-        <>
-          {data ? (
-            <SimpleTable
-              pagination={true}
-              dispatchFun={TaskPage}
-              count={data?.totalElements}
-              page={task_page}
-              data={data?.content}
-              columns={mergedColumns}
-              size={"small"}
-              x={1500}
-            />
-          ) : (
-            <LoadingHV />
-          )}
-        </>
-      )}
+          <TaskKanban dataMain={data} fetch={fetch} isLoading={isLoading}/>
+        ) : (
+          <>
+            {data ? (
+              <SimpleTable
+                pagination={true}
+                dispatchFun={TaskPage}
+                count={data?.totalElements}
+                page={task_page}
+                data={data?.content}
+                columns={mergedColumns}
+                size={"small"}
+                x={1500}
+              />
+            ) : (
+              <LoadingHV />
+            )}
+          </>
+        )}
+      </div>
 
       <TaskViewModal
         open={viewOpen}

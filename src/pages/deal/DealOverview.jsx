@@ -123,59 +123,61 @@ const DealOverview = ({ popUp, lead_id, insideLead }) => {
 
       {/* <DealStageComponent /> */}
 
-      <ModuleHeader
-        handleCreate={handleCreate}
-        title={"Deal"}
-        filter={insideLead}
-        disabled={checkAccess(user, "Deal", "write") || hasFeature(user, "Deal")}
-        dispatchSearchFun={DealString}
-        filterObj={deal_filter}
-        filterString={deal_string}
-      />
+      <div className={popUp ? "" : "feature-table-layout"}>
+        <ModuleHeader
+          handleCreate={handleCreate}
+          title={"Deal"}
+          filter={insideLead}
+          disabled={checkAccess(user, "Deal", "write") || hasFeature(user, "Deal")}
+          dispatchSearchFun={DealString}
+          filterObj={deal_filter}
+          filterString={deal_string}
+        />
 
-      {data ? (
-        <>
-          {insideLead ? (
-            <SimpleTable
-              data={data?.content}
-              columns={DealColumns({
-                deal_page,
-                handleEdit,
-                handleDelete,
-                user,
-                modelName,
-                columns,
-                insideLead,
-                QuotationView,
-                dynamicFields,
-              })}
-              size={"small"}
-              pagination={true}
-              dispatchFun={DealPage}
-              count={data?.totalElements}
-              page={deal_page}
-            />
-          ) : (
-            <SimpleTable
-              data={data}
-              columns={DealColumns({
-                deal_page,
-                handleEdit,
-                handleDelete,
-                user,
-                modelName,
-                columns,
-                insideLead,
-                QuotationView,
-                dynamicFields,
-              })}
-              size={"small"}
-            />
-          )}
-        </>
-      ) : (
-        <LoadingHV />
-      )}
+        {data ? (
+          <>
+            {insideLead ? (
+              <SimpleTable
+                data={data?.content}
+                columns={DealColumns({
+                  deal_page,
+                  handleEdit,
+                  handleDelete,
+                  user,
+                  modelName,
+                  columns,
+                  insideLead,
+                  QuotationView,
+                  dynamicFields,
+                })}
+                size={"small"}
+                pagination={true}
+                dispatchFun={DealPage}
+                count={data?.totalElements}
+                page={deal_page}
+              />
+            ) : (
+              <SimpleTable
+                data={data}
+                columns={DealColumns({
+                  deal_page,
+                  handleEdit,
+                  handleDelete,
+                  user,
+                  modelName,
+                  columns,
+                  insideLead,
+                  QuotationView,
+                  dynamicFields,
+                })}
+                size={"small"}
+              />
+            )}
+          </>
+        ) : (
+          <LoadingHV />
+        )}
+      </div>
 
       {modelShow && (
         <CustomModel performCancel={() => performCancel()} width={"80vw"}>

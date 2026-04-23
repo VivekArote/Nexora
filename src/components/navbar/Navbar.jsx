@@ -2,13 +2,11 @@
 import React from "react";
 import styled from "styled-components";
 import { NavLink } from "react-router-dom";
-import * as FaIcons from "react-icons/fa";
 import * as RiIcons from "react-icons/ri";
 import { useDispatch, useSelector } from "react-redux";
 import { logout } from "../../features/userSlice";
 import NotificationIcon from "../notifications/NotificationIcon";
 import { use } from "react";
-import { nexturl } from "../common/api";
 import { Tooltip } from 'antd';
 
 const Nav = styled.div`
@@ -65,26 +63,6 @@ const LogoutButton = styled.div`
 
   &:hover {
     background-color: rgba(255, 255, 255, 0.1);
-  }
-`;
-
-const UpgradeButton = styled(NavLink)`
-  display: flex;
-  align-items: center;
-  cursor: pointer;
-  color: #ffffff;
-  background-color: #4CAF50;
-  font-size: 1rem;
-  padding: 0.6rem 1.2rem;
-  border-radius: 5px;
-  margin-right: 1rem;
-  text-decoration: none;
-  transition: background-color 0.3s ease, box-shadow 0.3s ease;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-
-  &:hover {
-    background-color: #45a049;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
   }
 `;
 
@@ -158,14 +136,6 @@ const Navbar = ({ toggleSidebar }) => {
             </Tooltip>
           )}
 
-          {(user?.role?.name === "ADMIN" || user?.role?.name === "SUPER_ADMIN" || user.plan) && (
-          
-              <UpgradeButton to={`${nexturl}/sso-login?token=${encodeURIComponent(token)}`}>
-                <FaIcons.FaCrown style={{ marginRight: "0.5rem" }} />
-                Upgrade Plan
-              </UpgradeButton>
-          )}
-          
               <span style={{ margin: "0 0.5rem" }}>
                 Welcome: <b>{getDisplayName()}</b>
           </span>

@@ -302,36 +302,38 @@ const Ticket = () => {
 			<EResponse Response={deleteResponse} type={"delete"} />
 			<EResponse Response={updateUserResponse} type={"update"} />
 			
-			<ModuleHeader
-				filterObj={ticket_filter}
-				filterString={ticket_string}
-				dispatchSearchFun={TicketString}
-				filter={true}
-				handleCreate={handleCreate}
-				title={"Ticket"}
-				disabled={checkAccess(user, modelName, "write") || hasFeature(user, modelName)}
-			/>
-			
-			{/* Uncomment when kanban view is implemented
-			<Button onClick={() => handleViewToggle()}>
-				View {!kanban ? <>Kanban</> : <>Table</>}
-			</Button>
-			*/}
-			
-			{data ? (
-				<SimpleTable
-					pagination={true}
-					dispatchFun={TicketPage}
-					count={data?.data?.total}
-					page={ticket_page || 1}
-					data={data?.data?.tickets}
-					columns={mergedColumns}
-					size={"small"}
-					x={1500}
+			<div className="feature-table-layout">
+				<ModuleHeader
+					filterObj={ticket_filter}
+					filterString={ticket_string}
+					dispatchSearchFun={TicketString}
+					filter={true}
+					handleCreate={handleCreate}
+					title={"Ticket"}
+					disabled={checkAccess(user, modelName, "write") || hasFeature(user, modelName)}
 				/>
-			) : (
-				<LoadingHV />
-			)}
+				
+				{/* Uncomment when kanban view is implemented
+				<Button onClick={() => handleViewToggle()}>
+					View {!kanban ? <>Kanban</> : <>Table</>}
+				</Button>
+				*/}
+				
+				{data ? (
+					<SimpleTable
+						pagination={true}
+						dispatchFun={TicketPage}
+						count={data?.data?.total}
+						page={ticket_page || 1}
+						data={data?.data?.tickets}
+						columns={mergedColumns}
+						size={"small"}
+						x={1500}
+					/>
+				) : (
+					<LoadingHV />
+				)}
+			</div>
 		</>
 	);
 };

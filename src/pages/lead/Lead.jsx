@@ -81,33 +81,35 @@ const Lead = ({ popUp, selectLead }) => {
       <ModelRealtimeListener eventNames={["lead_updated", "lead_deleted"]} refetch={refetch} />
       <EResponse Response={GetTaskResponse} type={"delete"} />
 
-      <ModuleHeader
-        filter={true}
-        search={true}
-        uploadFun={true}
-        dispatchSearchFun={LeadString}
-        filterObj={lead_filter}
-        filterString={lead_string}
-        handleCreate={handleCreate}
-        // handleImport={handleImport}
-        title={"Lead"}
-        disabled={(checkAccess(user, modelName, "write") || hasFeature(user, modelName)) && !popUp}
-      />
-      {data ? (
-        <SimpleTable
-          pagination={true}
-          dispatchFun={LeadPage}
-          count={data?.totalElements}
-          page={lead_page}
-
-          className="headerColor colorText"
-          data={data?.content}
-          columns={LeadColumns({handleView,lead_page,handleEdit,selectLead,handleDelete,popUp,user,modelName,columns,dynamicFields})}
-          size={"small"}
+      <div className={popUp ? "" : "feature-table-layout"}>
+        <ModuleHeader
+          filter={true}
+          search={true}
+          uploadFun={true}
+          dispatchSearchFun={LeadString}
+          filterObj={lead_filter}
+          filterString={lead_string}
+          handleCreate={handleCreate}
+          // handleImport={handleImport}
+          title={"Lead"}
+          disabled={(checkAccess(user, modelName, "write") || hasFeature(user, modelName)) && !popUp}
         />
-      ) : (
-        <LoadingHV />
-      )}
+        {data ? (
+          <SimpleTable
+            pagination={true}
+            dispatchFun={LeadPage}
+            count={data?.totalElements}
+            page={lead_page}
+
+            className="headerColor colorText"
+            data={data?.content}
+            columns={LeadColumns({handleView,lead_page,handleEdit,selectLead,handleDelete,popUp,user,modelName,columns,dynamicFields})}
+            size={"small"}
+          />
+        ) : (
+          <LoadingHV />
+        )}
+      </div>
     </>
   );
 };

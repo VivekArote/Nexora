@@ -20,14 +20,12 @@ import {
   SiGoogleadsense,
   SiInstatus,
   SiArkecosystem,
-  SiSuperuser,
   SiCriticalrole,
 } from "react-icons/si";
 import { BiMessageDetail } from "react-icons/bi"
-import { FaTasks, FaIdeal, FaRobot, FaPhoneAlt, FaRegCalendarCheck, FaRegCheckCircle, FaStar, FaIndustry ,FaBoxOpen, FaRegFileAlt, FaUserTag, FaTags, FaRegEnvelope, FaRegCommentDots, FaCogs, FaSlidersH, FaClipboardList, FaUsersCog, FaCog } from "react-icons/fa";
+import { FaTasks, FaIdeal, FaRobot, FaPhoneAlt, FaRegCalendarCheck, FaRegCheckCircle, FaIndustry ,FaBoxOpen, FaUserTag, FaTags, FaClipboardList, FaUsersCog, FaCog } from "react-icons/fa";
 import { AiFillProduct } from "react-icons/ai";
 import { GrOrganization } from "react-icons/gr";
-import { GoReport } from "react-icons/go";
 import { hasFeature } from "../../atoms/State";
 
 const MainSidebar = () => {
@@ -67,15 +65,10 @@ const MainSidebar = () => {
 
   // Permission checks for General Setting submenu
   const canSeeLeadStatus = checkAccess(user, "Lead-Status", "read") || hasFeature(user, "Lead-Status");
-  const canSeeCompanyMaster = checkAccess(user, "Company-Master", "read") || hasFeature(user, "Company-Master");
   const canSeeProductType = checkAccess(user, "Product-Type", "read") || hasFeature(user, "Product-Type");
   const canSeeIndustryType = checkAccess(user, "Industry-Type", "read") || hasFeature(user, "Industry-Type");
   const canSeeTypeOfBuyer = checkAccess(user, "Type of Buyer", "read") || hasFeature(user, "Type of Buyer");
-  const canSeeReport = checkAccess(user, "Report", "read") || hasFeature(user, "Report");
-  const canSeeEmailTemplate = checkAccess(user, "Email-Template", "read") || hasFeature(user, "Email-Template");
-  const canSeeRating = checkAccess(user, "Rating", "read") || hasFeature(user, "Rating");
-  const canSeeDynamicFields = checkAccess(user, "Dynamic-Fields", "read") || hasFeature(user, "Dynamic-Fields");
-  const showGeneralSetting = canSeeLeadStatus || canSeeCompanyMaster || canSeeProductType || canSeeIndustryType || canSeeTypeOfBuyer || canSeeReport || canSeeEmailTemplate || canSeeRating || canSeeDynamicFields;
+  const showGeneralSetting = canSeeLeadStatus || canSeeProductType || canSeeIndustryType || canSeeTypeOfBuyer;
 
   return (
     <Sidebar>
@@ -215,14 +208,6 @@ const MainSidebar = () => {
                   active={location.pathname === "/leads-status"}
                 />
               )}
-              {canSeeCompanyMaster && (
-                <SidebarItem
-                  icon={<GrOrganization size={18} />}
-                  text="Company Master"
-                  to="/company-master"
-                  active={location.pathname === "/company-master"}
-                />
-              )}
               {canSeeProductType && (
                 <SidebarItem
                   icon={<FaTags size={18} />}
@@ -247,38 +232,6 @@ const MainSidebar = () => {
                   active={location.pathname === "/type-of-buyer"}
                 />
               )}
-              {canSeeReport && (
-                <SidebarItem
-                  icon={<FaRegFileAlt size={18} />}
-                  text="Reports"
-                  to="/reports"
-                  active={location.pathname === "/reports"}
-                />
-              )}
-              {canSeeEmailTemplate && (
-                <SidebarItem
-                  icon={<FaRegEnvelope size={18} />}
-                  text="Email Templates"
-                  to="/email-templates"
-                  active={location.pathname === "/email-templates"}
-                />
-              )}
-              {canSeeRating && (
-                <SidebarItem
-                  icon={<FaStar size={18} />}
-                  text="Ratings"
-                  to="/ratings"
-                  active={location.pathname === "/ratings"}
-                />
-              )}
-              {canSeeDynamicFields && (
-                <SidebarItem
-                  icon={<FaCogs size={18} />}
-                  text="Dynamic Fields"
-                  to="/dynamic-fields"
-                  active={location.pathname === "/dynamic-fields"}
-                />
-              )}
             </div>
           )}
         </>
@@ -294,7 +247,7 @@ const MainSidebar = () => {
         hasFeature(user, "Subscription")) && (
         <>
           <SidebarItem
-            icon={<GoReport size={20} />}
+            icon={<FaClipboardList size={20} />}
             text="Subscriptions"
             to="#"
             onClick={toggleSubMenu}

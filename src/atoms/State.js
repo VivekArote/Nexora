@@ -151,7 +151,6 @@ export const ModuleArray = [
   "Deal",
   "Product",
   "Rating",
-  "Company-Master",
   "Report",
   "Industry-Type",
   "Product-Type",
@@ -177,7 +176,6 @@ export const moduleUrlMap = {
   Deal: "deals",
   Product: "products",
   Rating: "ratings",
-  "Company-Master": "company-master",
   "Features-Master": "features-master",
   "Email-Template": "email-templates"
 };
@@ -187,7 +185,6 @@ export const ModuleArray2 = [
   "Client-User",
   "Lead",
   "Task",
-  "Company-Master",
   "Meeting",
   "Call",
   "User-Role",
@@ -235,7 +232,6 @@ export const moduleType = [
   "Task",
   "Deal",
   "Product",
-  "Company-Master",
   "Product-Type",
   "User",
   "Report",

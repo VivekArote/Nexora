@@ -235,37 +235,39 @@ const Meeting = ({lead_id,insideLead}) => {
       <ModelRealtimeListener eventNames={["meeting_updated", "meeting_deleted"]} refetch={refetch} />
       <EResponse Response={GetTaskResponse} type={"delete"} />
 
-      <ModuleHeader
-        search={true}
-        filter={true}
+      <div className={insideLead ? "" : "feature-table-layout"}>
+        <ModuleHeader
+          search={true}
+          filter={true}
 
-        dispatchSearchFun={MeetingString}
-        filterObj={meeting_filter}
-        filterString={meeting_string}
-        handleCreate={handleCreate}
-        title={"Meeting"}
-        disabled={checkAccess(user, modelName, "write") || hasFeature(user, modelName) }
-      />
-  
-      {data ? (
-         <>
-         {!insideLead ? (
-           <SimpleTable
-             data={Array.isArray(data?.content) ? data?.content : []}
-             columns={mergedColumns}
-             size={"small"}
-             pagination={true}
-             dispatchFun={MeetingPage}
-             count={data?.totalElements}
-             page={meeting_page}
-           />
-         ) : (
-           <SimpleTable data={Array.isArray(data?.content) ? data?.content : []} columns={mergedColumns} size={"small"} x={1500}/>
-         )}
-       </>
-      ) : (
-        <LoadingHV />
-      )}
+          dispatchSearchFun={MeetingString}
+          filterObj={meeting_filter}
+          filterString={meeting_string}
+          handleCreate={handleCreate}
+          title={"Meeting"}
+          disabled={checkAccess(user, modelName, "write") || hasFeature(user, modelName) }
+        />
+
+        {data ? (
+           <>
+           {!insideLead ? (
+             <SimpleTable
+               data={Array.isArray(data?.content) ? data?.content : []}
+               columns={mergedColumns}
+               size={"small"}
+               pagination={true}
+               dispatchFun={MeetingPage}
+               count={data?.totalElements}
+               page={meeting_page}
+             />
+           ) : (
+             <SimpleTable data={Array.isArray(data?.content) ? data?.content : []} columns={mergedColumns} size={"small"} x={1500}/>
+           )}
+         </>
+        ) : (
+          <LoadingHV />
+        )}
+      </div>
 
       {modelShow && 
       

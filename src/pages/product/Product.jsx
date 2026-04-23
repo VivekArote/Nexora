@@ -238,21 +238,23 @@ const Product = () => {
       <ModelRealtimeListener eventNames={["product_updated", "product_deleted"]} refetch={refetch} />
       <EResponse Response={GetTaskResponse} type={"delete"} />
 
-      <ModuleHeader
-      search={true}
-            filter={true}
-            dispatchSearchFun={ProductString}
-            filterObj={product_filter}
-            filterString={product_string}
-        handleCreate={handleCreate}
-        title={"Product"}
-        disabled={checkAccess(user, modelName, "write") || hasFeature(user, modelName)}
-      />
-      {data ? (
-        <SimpleTable data={data} columns={mergedColumns} size={"small"} x={1500} />
-      ) : (
-        <LoadingHV />
-      )}
+      <div className="feature-table-layout">
+        <ModuleHeader
+        search={true}
+              filter={true}
+              dispatchSearchFun={ProductString}
+              filterObj={product_filter}
+              filterString={product_string}
+          handleCreate={handleCreate}
+          title={"Product"}
+          disabled={checkAccess(user, modelName, "write") || hasFeature(user, modelName)}
+        />
+        {data ? (
+          <SimpleTable data={data} columns={mergedColumns} size={"small"} x={1500} />
+        ) : (
+          <LoadingHV />
+        )}
+      </div>
 
       {modelShow && <MainProduct getData={getData} performCancel={performCancel}/>}
     </>

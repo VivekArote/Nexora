@@ -169,20 +169,22 @@ const LeadStatus = () => {
     <>
       <EResponse Response={GetTaskResponse} type={"delete"} />
 
-      <ModuleHeader
-        search={true}
-        dispatchSearchFun={LeadStatusString}
-        filterObj={lead_status_filter}
-        filterString={lead_status_string}
-        handleCreate={handleCreate}
-        title={"Lead Status"}
-        disabled={checkAccess(user, modelName, "write") || hasFeature(user, modelName)}
-      />
-      {(isScopedLoading || isScopedFetching || isMergedLoading || isMergedFetching) ? (
-        <LoadingHV />
-      ) : (
-        <SimpleTable data={data} columns={columns} size={"small"} />
-      )}
+      <div className="feature-table-layout">
+        <ModuleHeader
+          search={true}
+          dispatchSearchFun={LeadStatusString}
+          filterObj={lead_status_filter}
+          filterString={lead_status_string}
+          handleCreate={handleCreate}
+          title={"Lead Status"}
+          disabled={checkAccess(user, modelName, "write") || hasFeature(user, modelName)}
+        />
+        {(isScopedLoading || isScopedFetching || isMergedLoading || isMergedFetching) ? (
+          <LoadingHV />
+        ) : (
+          <SimpleTable data={data} columns={columns} size={"small"} />
+        )}
+      </div>
     </>
   );
 };

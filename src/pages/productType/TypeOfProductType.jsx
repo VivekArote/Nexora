@@ -54,20 +54,22 @@ const TypeOfProductType = () => {
   return (
     <>
       <EResponse Response={GetTaskResponse} type={"delete"} />
-      <ModuleHeader
-        search={false}
-        filter={false}
-        handleCreate={handleCreate}
-        title={"Product Type"}
-        disabled={checkAccess(user, modelName, "create") || hasFeature(user, modelName)}
-      />
-      {data ? (
-        <>
-          <SimpleTable data={data} columns={ProductTypeColumns({ handleEdit, handleDelete, user, modelName })} size={"small"} x={800} />
-        </>
-      ) : (
-        <LoadingHV />
-      )}
+      <div className="feature-table-layout">
+        <ModuleHeader
+          search={false}
+          filter={false}
+          handleCreate={handleCreate}
+          title={"Product Type"}
+          disabled={checkAccess(user, modelName, "create") || hasFeature(user, modelName)}
+        />
+        {data ? (
+          <>
+            <SimpleTable data={data} columns={ProductTypeColumns({ handleEdit, handleDelete, user, modelName })} size={"small"} x={800} />
+          </>
+        ) : (
+          <LoadingHV />
+        )}
+      </div>
       {modelShow &&
         <CustomModel performCancel={() => performCancel()} width={"80vw"} >
           <MainProductType product_type_id={getData} performCancel={performCancel} />

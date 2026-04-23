@@ -127,18 +127,20 @@ const UserRole = () => {
     <>
           <EResponse  Response={GetTaskResponse} type={"delete"} />
 
-    <ModuleHeader
-    search={true}
-      filterObj={user_role_filter}
-      filterString={user_role_string}
-      dispatchSearchFun={UserRoleString}
-    handleCreate={handleCreate} title={"User Role"}  disabled={checkAccess(user, modelName, "write") || hasFeature(user, modelName)}/>
+    <div className="feature-table-layout">
+      <ModuleHeader
+      search={true}
+        filterObj={user_role_filter}
+        filterString={user_role_string}
+        dispatchSearchFun={UserRoleString}
+      handleCreate={handleCreate} title={"User Role"}  disabled={checkAccess(user, modelName, "write") || hasFeature(user, modelName)}/>
 
-    {data ? (
-      <SimpleTable data={data?.data} columns={columns} size={"small"}  x={800}/>
-    ) : (
-      <LoadingHV />
-    )}
+      {data ? (
+        <SimpleTable data={data?.data} columns={columns} size={"small"}  x={800}/>
+      ) : (
+        <LoadingHV />
+      )}
+    </div>
   </>
   )
 }

@@ -127,11 +127,6 @@ export {
 
   
   useFetchRatingQuery,
-  useCreateRatingMutation,
-  useUpdateRatingMutation,
-  useDeleteRatingMutation,
-  useGetRatingQuery,
-
   useFetchStatsCountCreatedAtQuery,
   useFetchStatsCountByDayCreatedAtQuery,
   useFetchStatsCountProductsQuery,

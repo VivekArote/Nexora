@@ -14,8 +14,6 @@ import MainUserRole from "./user-role/form/MainUserRole";
 import Product from "./product/Product";
 import Deal from "./deal/Deal";
 import MainDeal from "./deal/form/MainDeal";
-import CompanyMaster from "./company-master/CompanyMaster";
-import MainCompanyMaster from "./company-master/form/MainCompanyMaster";
 import Home from "./home/Home";
 import Dashboard from "./dashboard/Dashboard";
 import Activity from "./activity/Activity";
@@ -49,8 +47,6 @@ export {
     Product,
     Deal,
     MainDeal,
-    CompanyMaster,
-    MainCompanyMaster,
     Home,
     Dashboard,
     Activity,

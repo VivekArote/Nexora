@@ -68,23 +68,25 @@ const TypeOfBuyer = ({ lead_id, insideLead }) => {
     <>
       <EResponse Response={GetTaskResponse} type={"delete"} />
 
-      <ModuleHeader
-        search={false}
-        filter={false}
+      <div className="feature-table-layout">
+        <ModuleHeader
+          search={false}
+          filter={false}
 
-        handleCreate={handleCreate}
-        title={"Type Of Buyer"}
-        disabled={checkAccess(user, modelName, "write") || hasFeature(user, modelName)}
-      />
-      {data ? (
-        <>
+          handleCreate={handleCreate}
+          title={"Type Of Buyer"}
+          disabled={checkAccess(user, modelName, "write") || hasFeature(user, modelName)}
+        />
+        {data ? (
+          <>
 
-          <SimpleTable data={data} columns={TypeOfBuyerColumns({ handleEdit, handleDelete, user, modelName })} size={"small"} x={800} />
+            <SimpleTable data={data} columns={TypeOfBuyerColumns({ handleEdit, handleDelete, user, modelName })} size={"small"} x={800} />
 
-        </>
-      ) : (
-        <LoadingHV />
-      )}
+          </>
+        ) : (
+          <LoadingHV />
+        )}
+      </div>
 
       {modelShow &&
 

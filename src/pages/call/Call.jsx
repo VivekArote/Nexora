@@ -244,35 +244,37 @@ const Call = ({lead_id,insideLead}) => {
       <ModelRealtimeListener eventNames={["call_updated", "call_deleted"]} refetch={refetch} />
       <EResponse Response={GetTaskResponse} type={"delete"} />
 
-      <ModuleHeader
-        search={true}
-        filter={true}
-        dispatchSearchFun={CallString}
-        filterObj={call_filter}
-        filterString={call_string}
-        handleCreate={handleCreate}
-        title={"Call"}
-        disabled={checkAccess(user, modelName, "write") || hasFeature(user, modelName)}
-      />
-      {data ? (
-         <>
-         {!insideLead ? (
-           <SimpleTable
-             data={Array.isArray(data?.content) ? data?.content : []}
-             columns={mergedColumns}
-             size={"small"}
-             pagination={true}
-             dispatchFun={CallPage}
-             count={data?.totalElements}
-             page={call_page}
-           />
-         ) : (
-           <SimpleTable data={Array.isArray(data?.content) ? data?.content : []} columns={mergedColumns} size={"small"} x={800}/>
-         )}
-       </>
-      ) : (
-        <LoadingHV />
-      )}
+      <div className={insideLead ? "" : "feature-table-layout"}>
+        <ModuleHeader
+          search={true}
+          filter={true}
+          dispatchSearchFun={CallString}
+          filterObj={call_filter}
+          filterString={call_string}
+          handleCreate={handleCreate}
+          title={"Call"}
+          disabled={checkAccess(user, modelName, "write") || hasFeature(user, modelName)}
+        />
+        {data ? (
+           <>
+           {!insideLead ? (
+             <SimpleTable
+               data={Array.isArray(data?.content) ? data?.content : []}
+               columns={mergedColumns}
+               size={"small"}
+               pagination={true}
+               dispatchFun={CallPage}
+               count={data?.totalElements}
+               page={call_page}
+             />
+           ) : (
+             <SimpleTable data={Array.isArray(data?.content) ? data?.content : []} columns={mergedColumns} size={"small"} x={800}/>
+           )}
+         </>
+        ) : (
+          <LoadingHV />
+        )}
+      </div>
 
       {modelShow && 
       

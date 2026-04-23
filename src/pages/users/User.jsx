@@ -167,44 +167,46 @@ const User = ({ type, type_search }) => {
     <>
       <EResponse Response={GetTaskResponse} type={"delete"} />
 
-      {type === "System User" ? (
-        <ModuleHeader
+      <div className="feature-table-layout">
+        {type === "System User" ? (
+          <ModuleHeader
+            handleCreate={handleCreate}
+            title={type}
+            filterObj={system_user_filter}
+            filterString={system_user_string}
+            dispatchSearchFun={SystemUserString}
+            disabled={checkAccess(user, modelName, "write") || hasFeature(user, modelName)}
+          />
+        ) : (
+          <ModuleHeader
+            handleCreate={handleCreate}
+            title={type}
+            filterObj={client_user_filter}
+            filterString={client_user_string}
+            dispatchSearchFun={ClientUserString}
+            disabled={checkAccess(user, modelName, "write") || hasFeature(user, modelName)}
+          />
+        )}
+        {/* <ModuleHeader
           handleCreate={handleCreate}
           title={type}
-          filterObj={system_user_filter}
-          filterString={system_user_string}
-          dispatchSearchFun={SystemUserString}
-          disabled={checkAccess(user, modelName, "write") || hasFeature(user, modelName)}
-        />
-      ) : (
-        <ModuleHeader
-          handleCreate={handleCreate}
-          title={type}
-          filterObj={client_user_filter}
-          filterString={client_user_string}
-          dispatchSearchFun={ClientUserString}
-          disabled={checkAccess(user, modelName, "write") || hasFeature(user, modelName)}
-        />
-      )}
-      {/* <ModuleHeader
-        handleCreate={handleCreate}
-        title={type}
-        filterObj={
-          type === "System User" ? system_user_filter : client_user_filter
-        }
-        filterString={
-          type === "System User" ? system_user_string : client_user_string
-        }
-        dispatchSearchFun={
-          type === "System User" ? SystemUserString : ClientUserString
-        }
-        disabled={checkAccess(user, modelName, "write")}
-      /> */}
-      {data ? (
-        <SimpleTable data={data?.data} columns={columns} size={"small"} />
-      ) : (
-        <LoadingHV />
-      )}
+          filterObj={
+            type === "System User" ? system_user_filter : client_user_filter
+          }
+          filterString={
+            type === "System User" ? system_user_string : client_user_string
+          }
+          dispatchSearchFun={
+            type === "System User" ? SystemUserString : ClientUserString
+          }
+          disabled={checkAccess(user, modelName, "write")}
+        /> */}
+        {data ? (
+          <SimpleTable data={data?.data} columns={columns} size={"small"} />
+        ) : (
+          <LoadingHV />
+        )}
+      </div>
     </>
   );
 };

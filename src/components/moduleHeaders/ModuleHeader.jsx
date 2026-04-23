@@ -79,7 +79,6 @@ const getModuleKey = (title) => {
     case 'Ticket': return 'tickets';
     case 'User Role': return 'user-roles';
     case 'Lead Status': return 'lead-status';
-    case 'Company Master': return 'company-master';
     case 'Product Type': return 'product-types';
     case 'Industry Type': return 'industry-types';
     case 'Type Of Buyer': return 'type-of-buyers';
@@ -158,7 +157,7 @@ const ModuleHeader = ({
           {/* Dynamic ExportCsvButton for supported modules */}
           {[
             'Call','Meeting','Task','Lead','Deal','Product','Quotation','Ticket','System User','Enquiry',
-            'User Role','Lead Status','Company Master','Product Type','Industry Type','Type Of Buyer','Reports','Email Templates','Rating','Feature Master','Feature Limit','Limit Management','Plan','Subscription'
+            'User Role','Lead Status','Product Type','Industry Type','Type Of Buyer','Reports','Email Templates','Rating','Feature Master','Feature Limit','Limit Management','Plan','Subscription'
           ].includes(title) && (
             <ExportCsvButton
               module={getModuleKey(title)}

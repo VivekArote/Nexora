@@ -7,7 +7,7 @@ import { url } from '../../../components/common/api'
 import ConnectGoogleButton from '../../../features/email-tokens/ConnectGoogleButton'
 import { getUser } from '../../../features/authfunctions/userLogin'
 
-const hiddenPermissions = new Set(['Rating', 'Report', 'Email-Template', 'Dynamic-Fields'])
+const hiddenPermissions = new Set(['Rating', 'Report', 'Email-Template', 'Dynamic-Fields', 'Quotation', 'Company-Master'])
 
 const Profile = () => {
   const dispatch = useDispatch()

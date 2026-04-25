@@ -43,13 +43,11 @@ const ALL_MODULE_NAMES = [
   "Task",
   "Product",
   "Deal",
-  "Quotation",
   "TICKET",
   "User-Role",
   "System-User",
   "Client-User",
   "Lead-Status",
-  "Company-Master",
   "Product-Type",
   "Industry-Type",
   "Type of Buyer",
@@ -112,7 +110,12 @@ function enrichAuthUser(user) {
     Array.isArray(roleObj?.permissions) && roleObj.permissions.length
       ? roleObj.permissions
       : permissions;
-  const featuresMasterIds = buildFeaturesFromPermissions(rolePermissions);
+  const isEmployeeRole =
+    roleObj?._id === "role_employee" ||
+    String(roleObj?.name || "").toLowerCase() === "employee";
+  const featuresMasterIds = isEmployeeRole
+    ? []
+    : buildFeaturesFromPermissions(rolePermissions);
 
   return {
     ...user,
@@ -122,10 +125,11 @@ function enrichAuthUser(user) {
       ...roleObj,
       permissions: rolePermissions,
     },
-    plan:
-      user?.plan && Array.isArray(user.plan.featuresMasterIds) && user.plan.featuresMasterIds.length
-        ? user.plan
-        : { ...(user?.plan || {}), featuresMasterIds: featuresMasterIds.length ? featuresMasterIds : buildSeededFeatures() },
+    plan: isEmployeeRole
+      ? { ...(user?.plan || {}), featuresMasterIds: [] }
+      : user?.plan && Array.isArray(user.plan.featuresMasterIds) && user.plan.featuresMasterIds.length
+      ? user.plan
+      : { ...(user?.plan || {}), featuresMasterIds: featuresMasterIds.length ? featuresMasterIds : buildSeededFeatures() },
   };
 }
 

@@ -23,9 +23,8 @@ import {
   SiCriticalrole,
 } from "react-icons/si";
 import { BiMessageDetail } from "react-icons/bi"
-import { FaTasks, FaIdeal, FaRobot, FaPhoneAlt, FaRegCalendarCheck, FaRegCheckCircle, FaIndustry ,FaBoxOpen, FaUserTag, FaTags, FaClipboardList, FaUsersCog, FaCog } from "react-icons/fa";
+import { FaTasks, FaIdeal, FaPhoneAlt, FaRegCalendarCheck, FaRegCheckCircle, FaIndustry ,FaBoxOpen, FaUserTag, FaTags, FaUsersCog, FaCog } from "react-icons/fa";
 import { AiFillProduct } from "react-icons/ai";
-import { GrOrganization } from "react-icons/gr";
 import { hasFeature } from "../../atoms/State";
 
 const MainSidebar = () => {
@@ -38,7 +37,6 @@ const MainSidebar = () => {
   // State to manage the submenus
   const [isUserSettingOpen, setIsUserSettingOpen] = useState(false);
   const [isGeneralSettingOpen, setIsGeneralSettingOpen] = useState(false);
-  const [isSubopen, setIsSubopen] = useState(false); // Added for Subscriptions submenu
 
   // Toggle the visibility of the report submenu
   const toggleReportMenu = () => {
@@ -49,10 +47,6 @@ const MainSidebar = () => {
   const toggleSettingsMenu = () => {
     setIsSettingsOpen((prev) => !prev);
     // setIsReportOpen((prev) => !prev);
-  };
-
-  const toggleSubMenu = () => {
-    setIsSubopen((prev) => !prev);
   };
 
   // Returns true if the user has this feature in their plan
@@ -236,87 +230,6 @@ const MainSidebar = () => {
           )}
         </>
       )}
-      {/* Subscriptions/Features/Plans/Enquiry submenu below General Setting */}
-      {(checkAccess(user, "Features-Master", "read") ||
-        hasFeature(user, "Features-Master") ||
-        checkAccess(user, "Feature-Limit", "read") ||
-        hasFeature(user, "Feature-Limit") ||
-        checkAccess(user, "Plan", "read") ||
-        hasFeature(user, "Plan") ||
-        checkAccess(user, "Subscription", "read") ||
-        hasFeature(user, "Subscription")) && (
-        <>
-          <SidebarItem
-            icon={<FaClipboardList size={20} />}
-            text="Subscriptions"
-            to="#"
-            onClick={toggleSubMenu}
-            active={isSubopen}
-            iconRight={isSubopen ? <ChevronDown /> : <ChevronRight />}
-          />
-
-          {isSubopen && (
-            <div className="ml-4">
-              {(checkAccess(user, "Features-Master", "read") ||
-                hasFeature(user, "Features-Master")) && (
-                <SidebarItem
-                  icon={<GrOrganization size={20} />}
-                  text="Feature Master"
-                  to="/features"
-                  active={location.pathname === "/features-master"}
-                />
-              )}
-
-              {(checkAccess(user, "Feature-Limit", "read") ||
-                hasFeature(user, "Feature-Limit")) && (
-                <SidebarItem
-                  icon={<GrOrganization size={20} />}
-                  text="Feature Limit"
-                  to="/limits"
-                  active={location.pathname === "/limit"}
-                />
-              )}
-
-              {(checkAccess(user, "Plan", "read") ||
-                hasFeature(user, "Plan")) && (
-                <SidebarItem
-                  icon={<GrOrganization size={20} />}
-                  text="Plans"
-                  to="/plans"
-                  active={location.pathname === "/plan"}
-                />
-              )}
-
-              {(checkAccess(user, "Subscription", "read") ||
-                hasFeature(user, "Subscription")) && (
-                <SidebarItem
-                  icon={<GrOrganization size={20} />}
-                  text="Subscription"
-                  to="/subscriptions"
-                  active={location.pathname === "/subscription"}
-                />
-              )}
-              {(checkAccess(user, "Enquiry", "read") ||
-                hasFeature(user, "Enquiry")) && (
-                <SidebarItem
-                  icon={<GrOrganization size={20} />}
-                  text="Enquiry"
-                  to="/enquiries"
-                  active={location.pathname === "/enquiry"}
-                />
-              )}
-            </div>
-          )}
-        </>
-      )}
-      <hr />
-      {/* AI Agent & Tools */}
-      <SidebarItem
-        icon={<FaRobot size={20} />}
-        text="AI Agent"
-        to="/ai-agent"
-        active={location.pathname === "/ai-agent"}
-      />
     </Sidebar>
   );
 };

@@ -52,6 +52,7 @@ import MainLeadStatus from "./pages/lead-status/form/MainLeadStatus";
 import TypeOfProductType from "./pages/productType/TypeOfProductType";
 import IndustryType from "./pages/industry-type/IndustryType";
 import TypeOfBuyer from "./pages/typeOfBuyer/TypeOfBuyer";
+import Profile from "./pages/home/profile/Profile";
 
 import { getUser } from "./features/authfunctions/userLogin";
 
@@ -170,6 +171,7 @@ function App() {
               <Route path="/products" element={<Product />} />
 
               {/* General Settings */}
+              <Route path="/profile" element={<Profile />} />
               <Route path="/leads-status" element={<LeadStatus />} />
               <Route path="/leads-status/create" element={<CreateLeadStatus />} />
               <Route path="/leads-status/create/:id" element={<MainLeadStatus />} />

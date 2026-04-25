@@ -43,27 +43,20 @@ const ALL_MODULE_NAMES = [
   "Task",
   "Product",
   "Deal",
-  "Quotation",
   "TICKET",
   "User-Role",
   "System-User",
   "Client-User",
   "Lead-Status",
-  "Company-Master",
   "Product-Type",
   "Industry-Type",
   "Type of Buyer",
-  "Report",
-  "Email-Template",
-  "Rating",
-  "Dynamic-Fields",
 ];
 
 const MOCK_LOGIN_PASSWORDS = {
-  admin: "admin123",
-  sales1: "sales123",
-  support1: "support123",
-  client1: "client123",
+  superadmin: "super123",
+  owneradmin: "owner123",
+  employee1: "emp123",
 };
 
 function buildSeededPermissions() {
@@ -85,17 +78,44 @@ function buildSeededFeatures() {
   }));
 }
 
+function buildFeaturesFromPermissions(permissions) {
+  if (!Array.isArray(permissions)) return [];
+  return permissions
+    .filter(
+      (permission) =>
+        permission?.read ||
+        permission?.write ||
+        permission?.create ||
+        permission?.update ||
+        permission?.delete ||
+        permission?.special
+    )
+    .map((permission) => ({ name: permission.modelName, description: "" }));
+}
+
 function enrichAuthUser(user) {
   const permissions = buildSeededPermissions();
-  const featuresMasterIds = buildSeededFeatures();
+  const roleId = typeof user?.role === "string" ? user.role : user?.role?._id;
+  const dbRole = roleId ? mockDb.findById("userRoles", roleId) : null;
 
   const roleObj =
-    user?.role && typeof user.role === "object"
+    user?.role && typeof user.role === "object" && Array.isArray(user.role.permissions)
       ? user.role
-      : {
+      : dbRole || {
           _id: user?.role || "role_mock",
-          name: user?.role === "role_admin" ? "SystemAdmin" : String(user?.role || "User"),
+          name: String(user?.role || "User"),
         };
+
+  const rolePermissions =
+    Array.isArray(roleObj?.permissions) && roleObj.permissions.length
+      ? roleObj.permissions
+      : permissions;
+  const isEmployeeRole =
+    roleObj?._id === "role_employee" ||
+    String(roleObj?.name || "").toLowerCase() === "employee";
+  const featuresMasterIds = isEmployeeRole
+    ? []
+    : buildFeaturesFromPermissions(rolePermissions);
 
   return {
     ...user,
@@ -103,12 +123,13 @@ function enrichAuthUser(user) {
     companyMaster: user?.companyMaster || { name: "Nexora" },
     role: {
       ...roleObj,
-      permissions: Array.isArray(roleObj?.permissions) && roleObj.permissions.length ? roleObj.permissions : permissions,
+      permissions: rolePermissions,
     },
-    plan:
-      user?.plan && Array.isArray(user.plan.featuresMasterIds) && user.plan.featuresMasterIds.length
-        ? user.plan
-        : { ...(user?.plan || {}), featuresMasterIds },
+    plan: isEmployeeRole
+      ? { ...(user?.plan || {}), featuresMasterIds: [] }
+      : user?.plan && Array.isArray(user.plan.featuresMasterIds) && user.plan.featuresMasterIds.length
+      ? user.plan
+      : { ...(user?.plan || {}), featuresMasterIds: featuresMasterIds.length ? featuresMasterIds : buildSeededFeatures() },
   };
 }
 

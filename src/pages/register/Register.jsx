@@ -5,7 +5,6 @@ import * as yup from "yup";
 import { Formik, Form, Field, ErrorMessage } from "formik";
 import {
   useCreateUserMutation,
-  useFetchCompanyMasterQuery,
   useFetchUserRoleQuery,
   useUpdateUserMutation,
 } from "../../features/allApi";
@@ -105,17 +104,6 @@ const Register = ({ formData }) => {
     cpassword: yup.string(),
     isEmailVerified:yup.boolean()
   });
-  const {
-    data: data,
-    isLoading: isLoading,
-    isFetching: fetch,
-    error: error,
-  } = useFetchCompanyMasterQuery({
-    filterString:"",
-    filterObj:""
-
-  });
-
   const [createUser, GetUserResponse] = useCreateUserMutation();
   const [updateUser, GetUpdateUserResponse] = useUpdateUserMutation();
   const [passChange, setPassChange] = useState(false);
@@ -289,17 +277,6 @@ const Register = ({ formData }) => {
                     className="text-red-600 text-sm mt-1"
                   />
                 </div> */}
-                {user?.role?.name === "SUPER_ADMIN" ? (<>
-                
-                      <SelectButtonWithId
-                required={false}
-                array={data}
-                name={"companyMaster"}
-                label={"Company Master"}
-              />
-                    <Dummy/>
-                    </>
-                ) : null}
                 {/* <div>
                   <label
                     htmlFor="profile_pic"

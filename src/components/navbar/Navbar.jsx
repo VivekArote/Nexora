@@ -81,7 +81,9 @@ const Navbar = ({ toggleSidebar }) => {
   console.log(user?.role?.name);
 
   // Get the first letter of the user's name
-  const firstLetter = user?.name ? user.name.charAt(0).toUpperCase() : 'A';
+  const firstLetter = (user?.name || user?.username || user?.email || 'A')
+    .charAt(0)
+    .toUpperCase();
 
   const getDisplayName = () => {
     if (!user) return "User";
@@ -89,12 +91,12 @@ const Navbar = ({ toggleSidebar }) => {
     const username = (user.username || "").trim();
     const name = (user.name || "").trim();
 
-    if (username && !["dev-mode", "developer", "test-user"].includes(username.toLowerCase())) {
-      return username;
-    }
-
     if (name) {
       return name;
+    }
+
+    if (username) {
+      return username;
     }
 
     if (user.email && typeof user.email === "string") {
@@ -114,7 +116,7 @@ const Navbar = ({ toggleSidebar }) => {
       {/* <h1 style={{ textAlign: "center", color: "white" }}>Nexora</h1> */}
       {/* Profile Icon and NavLink - Positioned outside conditional render */}
       <Tooltip title="Profile">
-        <NavLink to="/" style={{ textDecoration: 'none' }}>
+        <NavLink to="/profile" style={{ textDecoration: 'none' }}>
           <div style={styles.profileIcon}>
             {firstLetter}
           </div>

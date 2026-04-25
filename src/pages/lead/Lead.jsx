@@ -28,6 +28,9 @@ const Lead = ({ popUp, selectLead }) => {
   const [importLead, GetImportLeadResponse] = useImportLeadMutation();
 
   const handleDelete = (record) => {
+    if (!(checkAccess(user, modelName, "delete") || hasFeature(user, modelName))) {
+      return;
+    }
     deleteTask(record);
   };
   const { user, userToken, loading,columns } = useSelector((state) => state.user);

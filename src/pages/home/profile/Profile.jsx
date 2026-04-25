@@ -7,6 +7,8 @@ import { url } from '../../../components/common/api'
 import ConnectGoogleButton from '../../../features/email-tokens/ConnectGoogleButton'
 import { getUser } from '../../../features/authfunctions/userLogin'
 
+const hiddenPermissions = new Set(['Rating', 'Report', 'Email-Template', 'Dynamic-Fields'])
+
 const Profile = () => {
   const dispatch = useDispatch()
   const fileInputRef = useRef(null)
@@ -220,7 +222,9 @@ const Profile = () => {
 
       {/* Permissions or Plan Features */}
       <div className="bg-gray-50 p-6 rounded-lg mb-6">
-        {user?.role?.permissions?.some(
+        {user?.role?.permissions
+          ?.filter((permission) => !hiddenPermissions.has(permission?.modelName))
+          .some(
           (permission) =>
             permission.read ||
             permission.write ||
@@ -232,6 +236,7 @@ const Profile = () => {
             <h3 className="text-xl font-semibold text-gray-800 mb-4">Permissions</h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {user.role.permissions
+                .filter((permission) => !hiddenPermissions.has(permission?.modelName))
                 .filter(
                   (permission) =>
                     permission.read ||

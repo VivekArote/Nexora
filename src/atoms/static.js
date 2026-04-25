@@ -47,11 +47,39 @@ export function mergeAndOverwrite(obj1, obj2) {
 }
 
 
-export const checkAccess=(user,name,access)=>{
+const EMPLOYEE_DELETE_BLOCKED_MODULES = new Set([
+  "Lead",
+  "Call",
+  "Task",
+  "Product",
+  "Deal",
+  "TICKET",
+]);
 
-   return user?.role?.permissions?.some(permission => permission.modelName === name &&permission[access]===true);
+const EMPLOYEE_UPDATE_BLOCKED_MODULES = new Set([
+  "Task",
+]);
+
+const isEmployeeUser = (user) => {
+  const roleId = user?.role?._id || user?.role;
+  const roleName = String(user?.role?.name || "").toLowerCase();
+  return roleId === "role_employee" || roleName === "employee";
+};
+
+export const checkAccess=(user,name,access)=>{
+  if (isEmployeeUser(user) && access === "delete" && EMPLOYEE_DELETE_BLOCKED_MODULES.has(name)) {
+    return false;
+  }
+  if (isEmployeeUser(user) && access === "update" && EMPLOYEE_UPDATE_BLOCKED_MODULES.has(name)) {
+    return false;
+  }
+
+  return user?.role?.permissions?.some(permission => permission.modelName === name &&permission[access]===true);
 }
 export function hasFeature(user, featureName) {
+  if (isEmployeeUser(user)) {
+    return false;
+  }
   const features = user?.plan?.featuresMasterIds || [];
   return features.some(f => f.name === featureName);
 }

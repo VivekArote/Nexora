@@ -46,20 +46,14 @@ function ensureMockAuthSeed() {
     "Task",
     "Product",
     "Deal",
-    "Quotation",
     "TICKET",
     "User-Role",
     "System-User",
     "Client-User",
     "Lead-Status",
-    "Company-Master",
     "Product-Type",
     "Industry-Type",
     "Type of Buyer",
-    "Report",
-    "Email-Template",
-    "Rating",
-    "Dynamic-Fields",
   ];
 
   const seededPermissions = allModuleNames.map((modelName) => ({

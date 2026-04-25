@@ -76,6 +76,12 @@ export const leadWeightArray = ["Cold", "Warm", "Hot"];
 export const sourceArray = ["Website", "Referral", "Whatsapp"];
 
 export function hasFeature(user, featureName) {
+  const roleId = user?.role?._id || user?.role;
+  const roleName = String(user?.role?.name || "").toLowerCase();
+  const isEmployee = roleId === "role_employee" || roleName === "employee";
+  if (isEmployee) {
+    return false;
+  }
   const features = user?.plan?.featuresMasterIds || [];
   return features.some(f => f.name === featureName);
 }
@@ -150,8 +156,6 @@ export const ModuleArray = [
   "User-Role",
   "Deal",
   "Product",
-  "Rating",
-  "Report",
   "Industry-Type",
   "Product-Type",
   "Type of Buyer",
@@ -160,9 +164,7 @@ export const ModuleArray = [
   "Subscription",
   "Features-Master",
   "Feature-Limit",
-  "Enquiry",
-  "Email-Template",
-  "Dynamic-Fields"
+  "Enquiry"
 ];
 export const moduleUrlMap = {
   "System-User": "system-users",
@@ -175,9 +177,7 @@ export const moduleUrlMap = {
   "User-Role": "user-role",
   Deal: "deals",
   Product: "products",
-  Rating: "ratings",
-  "Features-Master": "features-master",
-  "Email-Template": "email-templates"
+  "Features-Master": "features-master"
 };
 
 export const ModuleArray2 = [
@@ -190,8 +190,6 @@ export const ModuleArray2 = [
   "User-Role",
   "Deal",
   "Product",
-  "Rating",
-  "Report",
   "Industry-Type",
   "Product-Type",
   "Type of Buyer",
@@ -201,8 +199,6 @@ export const ModuleArray2 = [
   "Features-Master",
   "Feature-Limit",
   "Enquiry",
-  "Email-Template",
-  "Dynamic-Fields",
 ];
 export const TaskStage = [
   "New",
@@ -234,7 +230,6 @@ export const moduleType = [
   "Product",
   "Product-Type",
   "User",
-  "Report",
   "Industry-Type",
   "Type of Buyer",
   "TICKET",

@@ -284,7 +284,7 @@ export const LeadColumns = ({
                 />
               )}
 
-              {(checkAccess(user, modelName, "update") || hasFeature(user, modelName)) && (
+              {(checkAccess(user, modelName, "delete") || hasFeature(user, modelName)) && (
                 <Popconfirm
                   title="Sure To Delete?"
                   onConfirm={() => handleDelete(record)}

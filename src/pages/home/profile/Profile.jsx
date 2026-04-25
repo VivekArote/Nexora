@@ -1,16 +1,13 @@
 import React, { useState, useRef } from 'react'
 import { FaEdit, FaBuilding, FaUser, FaEnvelope, FaPhone, FaShieldAlt, FaClock, FaCamera, FaListAlt } from 'react-icons/fa'
 import { useSelector, useDispatch } from 'react-redux'
-import { useNavigate } from 'react-router-dom'
 import axios from 'axios'
 import { message } from 'antd'
 import { url } from '../../../components/common/api'
-import ProfileEmailTokenForm from './ProfileEmailTokenForm'
 import ConnectGoogleButton from '../../../features/email-tokens/ConnectGoogleButton'
 import { getUser } from '../../../features/authfunctions/userLogin'
 
 const Profile = () => {
-  const navigate = useNavigate()
   const dispatch = useDispatch()
   const fileInputRef = useRef(null)
   const [isEditing, setIsEditing] = useState(false)
@@ -20,9 +17,7 @@ const Profile = () => {
   const { user, userToken, loading } = useSelector((state) => state.user)
 
   const handleEdit = () => {
-    if (user?._id) {
-      navigate(`/client-users/create/${user._id}`)
-    }
+    setIsEditing(true)
   }
 
   const handlePhotoClick = () => {
@@ -137,6 +132,34 @@ const Profile = () => {
           Edit Profile
         </button>
       </div>
+
+      {isEditing && (
+        <div className="bg-indigo-50 p-6 rounded-lg mb-6 border border-indigo-100">
+          <h3 className="text-xl font-semibold text-gray-800 mb-4">Details to be edited</h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm text-gray-600 mb-1">Name</label>
+              <input className="w-full border rounded-md p-2 bg-white" value={user?.name || ''} readOnly />
+            </div>
+            <div>
+              <label className="block text-sm text-gray-600 mb-1">Email</label>
+              <input className="w-full border rounded-md p-2 bg-white" value={user?.email || ''} readOnly />
+            </div>
+            <div>
+              <label className="block text-sm text-gray-600 mb-1">Mobile Number</label>
+              <input className="w-full border rounded-md p-2 bg-white" value={user?.mobileNo || ''} readOnly />
+            </div>
+            <div>
+              <label className="block text-sm text-gray-600 mb-1">Company</label>
+              <input className="w-full border rounded-md p-2 bg-white" value={user?.companyMaster?.name || ''} readOnly />
+            </div>
+            <div>
+              <label className="block text-sm text-gray-600 mb-1">Role</label>
+              <input className="w-full border rounded-md p-2 bg-white" value={user?.role?.name || ''} readOnly />
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Profile Photo and Basic Info */}
       <div className="flex flex-col items-center mb-8">

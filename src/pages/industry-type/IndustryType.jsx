@@ -47,6 +47,7 @@ const IndustryType = ({ lead_id, insideLead }) => {
         error: error,
         refetch,
     } = useFetchIndustryTypeQuery();
+    const industryTypeRows = Array.isArray(data?.data?.items) ? data.data.items : [];
     const dispatch = useDispatch()
 
     useEffect(() => {
@@ -89,7 +90,7 @@ const IndustryType = ({ lead_id, insideLead }) => {
                 {data ? (
                     <>
 
-                        <SimpleTable data={data} columns={SegmentColumns({ handleEdit, handleDelete, user, modelName })} size={"small"} x={800} />
+                        <SimpleTable data={industryTypeRows} columns={SegmentColumns({ handleEdit, handleDelete, user, modelName })} size={"small"} x={800} />
 
                     </>
                 ) : (

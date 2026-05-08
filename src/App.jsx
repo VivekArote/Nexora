@@ -84,7 +84,7 @@ function PublicOnly({ children }) {
   const hasValidToken = Boolean(token && token !== MOCK_PLACEHOLDER_TOKEN);
 
   if (isAuthenticated || hasValidToken) {
-    return <Navigate to="/dashboard" replace />;
+    return <Navigate to="/leads" replace />;
   }
   return children;
 }
@@ -146,7 +146,7 @@ function App() {
             <Route path="/reset-password" element={<ResetPassword />} />
 
             <Route element={<RequireAuth />}>
-              <Route path="/" element={<Navigate to="/dashboard" replace />} />
+              <Route path="/" element={<Navigate to="/leads" replace />} />
               <Route path="/dashboard" element={<Dashboard />} />
 
               {/* Leads */}

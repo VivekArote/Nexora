@@ -2,7 +2,7 @@ import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { url } from "../components/common/api";
 import { message } from "antd";
 import axios from "axios";
-import { columnsRender, Expand, getUser, userLogin } from "./authfunctions/userLogin";
+import { Expand, getUser, userLogin } from "./authfunctions/userLogin";
 
 const MOCK_PLACEHOLDER_TOKEN = "mock-token";
 
@@ -61,10 +61,7 @@ const userSlice = createSlice({
         state.isAuthenticated = true;
         state.userToken = payload.accessToken;
         state.user = payload.user;
-        state.subscriptionData = {
-          subscriptions: payload.subscriptions,
-          subscriptionStatus: payload.subscriptionStatus,
-        };
+        state.subscriptionData = null;
       })
       .addCase(userLogin.rejected, (state) => {
         state.loading = false;
@@ -82,16 +79,8 @@ const userSlice = createSlice({
       .addCase(getUser.fulfilled, (state, action) => {
         state.loading = false;
         state.isAuthenticated = true;
-        state.user = action.payload.data?.user;
-        state.subscriptionData = {
-          subscriptions: action.payload.data?.subscriptions,
-          subscriptionStatus: action.payload.data?.subscriptionStatus,
-        };
-      })
-      .addCase(columnsRender.fulfilled, (state, action) => {
-        state.columns = action.payload;
-
-        // state.user = action.payload;
+        state.user = action.payload;
+        state.subscriptionData = null;
       })
       .addCase(getUser.rejected, (state, action) => {
         state.loading = false;

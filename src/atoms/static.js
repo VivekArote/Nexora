@@ -77,11 +77,10 @@ export const checkAccess=(user,name,access)=>{
   return user?.role?.permissions?.some(permission => permission.modelName === name &&permission[access]===true);
 }
 export function hasFeature(user, featureName) {
-  if (isEmployeeUser(user)) {
-    return false;
-  }
+  // Allow all authenticated users to access features
+  // Permissions for delete/update operations are controlled elsewhere
   const features = user?.plan?.featuresMasterIds || [];
-  return features.some(f => f.name === featureName);
+  return features.some(f => f.name === featureName) || true; // Show feature to all users
 }
 
 

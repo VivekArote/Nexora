@@ -31,7 +31,6 @@ import FormButtons from "../../../atoms/button/FormButtons";
 import MainTypeOfBuyer from "../../typeOfBuyer/form/MainTypeOfBuyer";
 import MainIndustryType from "../../industry-type/form/MainIndustryType";
 import DynamicFieldRenderer from "../../../components/dynamic-fields/DynamicFieldRenderer";
-import useLeadStatusOptions from "../../../utils/useLeadStatusOptions";
 
 const PlusButton = styled.div`
   display: flex;
@@ -61,6 +60,12 @@ const NAME_REGEX = /^[A-Za-z][A-Za-z\s.'-]*$/;
 const CITY_REGEX = /^[A-Za-z][A-Za-z\s.'-]*$/;
 const MOBILE_REGEX = /^\d{10,15}$/;
 
+const LEAD_STATUS_OPTIONS = [
+  { _id: "Active", name: "Active" },
+  { _id: "Inactive", name: "Inactive" },
+  { _id: "Pending", name: "Pending" },
+];
+
 const normalizeRoleName = (roleName) => {
   if (!roleName) {
     return "";
@@ -69,37 +74,7 @@ const normalizeRoleName = (roleName) => {
   return String(roleName).toUpperCase().replace(/\s+/g, "_");
 };
 
-const getDefaultLeadStatusId = (statuses = []) => {
-  if (!Array.isArray(statuses) || statuses.length === 0) {
-    return "";
-  }
-
-  const orderedStatuses = [...statuses]
-    .filter(Boolean)
-    .sort(
-      (a, b) =>
-        Number(a?.place ?? Number.MAX_SAFE_INTEGER) -
-        Number(b?.place ?? Number.MAX_SAFE_INTEGER)
-    );
-
-  const newByName = orderedStatuses.find(
-    (item) => String(item?.name || "").trim().toLowerCase() === "new"
-  );
-  if (newByName?._id) {
-    return newByName._id;
-  }
-
-  const newByPlace = orderedStatuses.find(
-    (item) => Number(item?.place) === 1 && item?._id
-  );
-  if (newByPlace?._id) {
-    return newByPlace._id;
-  }
-
-  return orderedStatuses[0]?._id || "";
-};
-
-const AutoSelectDefaultLeadStatus = ({ isEditMode, leadStatusOptions }) => {
+const AutoSelectDefaultLeadStatus = ({ isEditMode }) => {
   const { values, setFieldValue } = useFormikContext();
 
   useEffect(() => {
@@ -107,11 +82,8 @@ const AutoSelectDefaultLeadStatus = ({ isEditMode, leadStatusOptions }) => {
       return;
     }
 
-    const defaultStatusId = getDefaultLeadStatusId(leadStatusOptions);
-    if (defaultStatusId) {
-      setFieldValue("status", defaultStatusId, false);
-    }
-  }, [isEditMode, values?.status, leadStatusOptions, setFieldValue]);
+    setFieldValue("status", "Pending", false);
+  }, [isEditMode, values?.status, setFieldValue]);
 
   return null;
 };
@@ -139,22 +111,44 @@ const AutoSelectLeadDefaults = ({ isEditMode, user }) => {
   return null;
 };
 
-const handleSubmit = (values, createLead, formValue, updateLead, user, skipApi, onFormSubmit) => {
+const handleSubmit = (
+  values,
+  createLead,
+  formValue,
+  updateLead,
+  user,
+  skipApi,
+  onFormSubmit
+) => {
+  const payload = {
+    ...values,
+    leadValue: values?.leadValue === "" ? 0 : values?.leadValue,
+    leadWeight: values?.leadWeight || "Cold",
+
+    mobile: values?.info?.mobile || "",
+    address: values?.info?.address || "",
+    city: values?.info?.city || "",
+    state: values?.info?.state || "",
+    country: values?.info?.country || "India",
+    source: values?.info?.source || "",
+    industryType: values?.info?.industryType || "",
+    typeOfBuyer: values?.typeOfBuyer || "",
+  };
+
+  delete payload.info;
+
   if (skipApi) {
-    if (onFormSubmit) {
-      onFormSubmit(values);
-    }
+    onFormSubmit?.(payload);
     return;
   }
 
   if (formValue?._id) {
-    updateLead(values);
+    updateLead({ ...payload, _id: formValue._id });
   } else {
-    values.createdBy = user?._id;
-    if (!checkAccess(user, "Lead", "special")) {
-      values.assignedTo = user?._id;
+    if (!checkAccess(user, "Lead", "special") && !payload.assignedTo) {
+      payload.assignedTo = user?._id;
     }
-    createLead(values);
+    createLead(payload);
   }
 };
 
@@ -164,7 +158,7 @@ const CreateLead = ({ formValue, performCancel, skipApi, onFormSubmit }) => {
     lastName: "",
     email: "",
     leadValue: "",
-    leadWeigth: "",
+    leadWeight: "",
     status: "",
     assignedTo: "",
     typeOfBuyer: "",
@@ -177,8 +171,6 @@ const CreateLead = ({ formValue, performCancel, skipApi, onFormSubmit }) => {
       industryType: "",
     },
   };
-  const { leadStatusOptions } = useLeadStatusOptions();
-
   const {
     data: commonApiData,
     isLoading: commonApiLoading,
@@ -187,15 +179,15 @@ const CreateLead = ({ formValue, performCancel, skipApi, onFormSubmit }) => {
     refetch: refetchCommonApiData,
   } = useFetchCommonApiQuery();
   const {
-    data: client_user,
-    isLoading: client_isLoading,
-    isFetching: client_fetch,
-  } = useFetchUserQuery({ type: `userType=Client` });
-  const {
-    data: system_user,
-    isLoading: system_isLoading,
-    isFetching: system_fetch,
-  } = useFetchUserQuery({ type: `userType=System` });
+    data: usersData,
+    isLoading: usersIsLoading,
+    isFetching: usersFetch,
+  } = useFetchUserQuery({});
+
+  const assignToUsers = usersData?.data?.map((item) => ({
+    ...item,
+    name: item?.fullName || item?.name || item?.username || item?.email || "User",
+  }));
 
   const moduleType = "lead"; // Make this dynamic if needed in the future
   // Fetch dynamic fields for lead module
@@ -271,6 +263,26 @@ const CreateLead = ({ formValue, performCancel, skipApi, onFormSubmit }) => {
     (state) => state.user
   );
 
+  const toFormValues = (lead = {}) => ({
+    firstName: lead.firstName || "",
+    lastName: lead.lastName || "",
+    email: lead.email || "",
+    leadValue: lead.leadValue ?? "",
+    leadWeight: lead.leadWeight || "",
+    status: lead.status || "",
+    assignedTo: lead.assignedTo?._id || lead.assignedTo || "",
+    typeOfBuyer: lead.typeOfBuyer || "",
+    info: {
+      mobile: lead.mobile || "",
+      address: lead.address || "",
+      city: lead.city || "",
+      state: lead.state || "",
+      country: lead.country || "India",
+      source: lead.source || "",
+      industryType: lead.industryType || "",
+    },
+  });
+
   const [showTypeOfBuyerModal, setShowTypeOfBuyerModal] = React.useState(false);
   const [showIndustryTypeModal, setShowIndustryTypeModal] =
     React.useState(false);
@@ -320,7 +332,7 @@ const CreateLead = ({ formValue, performCancel, skipApi, onFormSubmit }) => {
       <div className=" sm:mx-auto w-full ">
         <Formik
           initialValues={formValue?._id ? {
-            ...formValue,
+            ...toFormValues(formValue),
             ...(formValue.dynamicFields || {}),
             // Ensure multiselect fields are arrays
             ...(formValue.dynamicFields && Object.keys(formValue.dynamicFields).reduce((acc, key) => {
@@ -344,9 +356,9 @@ const CreateLead = ({ formValue, performCancel, skipApi, onFormSubmit }) => {
             }
 
             if (skipApi) {
-              // Find the assigned user name from the system_user data
-              const assignedUser = system_user?.data?.find(u => u._id === values.assignedTo);
-              const assignedToName = assignedUser ? (assignedUser.name || assignedUser.username) : '';
+              // Find the assigned user name from the users data
+              const assignedUser = usersData?.data?.find(u => u._id === values.assignedTo);
+              const assignedToName = assignedUser ? (assignedUser.fullName || assignedUser.name || assignedUser.username || assignedUser.email) : '';
               // Find the type of buyer name from commonApiData
               const typeOfBuyerObj = commonApiData?.typeOfBuyer?.find(t => t._id === values.typeOfBuyer);
               const typeOfBuyerName = typeOfBuyerObj ? typeOfBuyerObj.name : '';
@@ -384,7 +396,6 @@ const CreateLead = ({ formValue, performCancel, skipApi, onFormSubmit }) => {
             >
               <AutoSelectDefaultLeadStatus
                 isEditMode={!!formValue?._id}
-                leadStatusOptions={leadStatusOptions}
               />
               <AutoSelectLeadDefaults
                 isEditMode={!!formValue?._id}
@@ -475,19 +486,17 @@ const CreateLead = ({ formValue, performCancel, skipApi, onFormSubmit }) => {
               />
               <SelectButtonWithId
                 required={false}
-                array={leadStatusOptions}
+                array={LEAD_STATUS_OPTIONS}
                 name={"status"}
                 label={"Status"}
               />
-              {/*  special permission is used give perimssion for assignedTo*/}
-              {checkAccess(user, "Lead", "special") && (
-                <SelectButtonWithId
-                  required={true}
-                  array={system_user?.data}
-                  name={"assignedTo"}
-                  label={"Assigned To"}
-                />
-              )}
+              {/* Assign To field - visible to all users */}
+              <SelectButtonWithId
+                required={false}
+                array={assignToUsers}
+                name={"assignedTo"}
+                label={"Assign To"}
+              />
 
               {/* Dynamic Fields Section - now inline, no heading */}
               {dynamicFields && dynamicFields.length > 0 && (

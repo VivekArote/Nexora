@@ -54,9 +54,11 @@ const Card = styled.div`
   background: #ffffff;
   border: 1px solid #e6e6e6;
   border-radius: 12px;
-  padding: 20px 22px;
+  padding: 32px;
   box-shadow: 0 6px 18px rgba(12, 20, 40, 0.06);
   width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
   box-sizing: border-box;
 `;
 
@@ -581,7 +583,7 @@ const CreateLead = ({ formValue, performCancel, skipApi, onFormSubmit }) => {
                 </>
               )}
 
-              <div className="col-span-2 flex justify-end mt-6">
+              <div className="col-span-2 flex justify-end mt-8 gap-3">
                 <FormButtons
                   isLoading={
                     GetLeadResponse?.isLoading ||

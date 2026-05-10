@@ -76,9 +76,10 @@ export const LeadColumns = ({
           <PhoneOutlined /> Mobile
         </span>
       ),
-      dataIndex: ["info", "mobile"],
-      key: "info.mobile",
+      dataIndex: "mobile",
+      key: "mobile",
       width: "120px",
+      render: (_, record) => record?.mobile || record?.info?.mobile || "-",
     },
     {
       title: (
@@ -116,14 +117,14 @@ export const LeadColumns = ({
           <EnvironmentOutlined /> City
         </span>
       ),
-      dataIndex: ["info", "city"],
-      key: "info.city",
+      dataIndex: "city",
+      key: "city",
       width: "120px",
 
       render: (text, record) => (
         <div>
-          <div className="text-[#010101] font-medium">{record?.info?.city}</div>
-          <div className="customAge">{record?.info?.country}</div>
+          <div className="text-[#010101] font-medium">{record?.city || record?.info?.city || "-"}</div>
+          <div className="customAge">{record?.country || record?.info?.country || "-"}</div>
         </div>
       ),
     },
@@ -133,8 +134,8 @@ export const LeadColumns = ({
           <GlobalOutlined /> Source
         </span>
       ),
-      dataIndex: ["info", "source"],
-      key: "info.source",
+      dataIndex: "source",
+      key: "source",
       width: "120px",
 
       render: (text, record) => (
@@ -143,7 +144,7 @@ export const LeadColumns = ({
           placement="left"
           overlayClassName="customTooltip"
         >
-          <span> {record?.info?.source}</span>
+          <span> {record?.source || record?.info?.source || "-"}</span>
         </Tooltip>
       ),
     },
@@ -153,7 +154,7 @@ export const LeadColumns = ({
           <TagOutlined /> Industry Type
         </span>
       ),
-      dataIndex: ["info", "industryType", "name"],
+      dataIndex: "industryType",
       key: "industryType.name",
       width: "120px",
 
@@ -163,7 +164,9 @@ export const LeadColumns = ({
           placement="left"
           overlayClassName="customTooltip"
         >
-          <span> {record?.info?.industryType?.name}</span>
+          <span>
+            {record?.industryType?.name || record?.industryType || record?.info?.industryType?.name || record?.info?.industryType || "-"}
+          </span>
         </Tooltip>
       ),
     },
@@ -173,9 +176,10 @@ export const LeadColumns = ({
           <HomeOutlined /> Address
         </span>
       ),
-      dataIndex: ["info", "address"],
-      key: "info.address",
+      dataIndex: "address",
+      key: "address",
       width: "120px",
+      render: (_, record) => record?.address || record?.info?.address || "-",
     },
     {
       title: (
@@ -203,7 +207,7 @@ export const LeadColumns = ({
           <Tag color="blue" /> Status
         </span>
       ),
-      dataIndex: ["status", "name"],
+      dataIndex: "status",
       key: "status.name",
       width: "120px",
 
@@ -213,7 +217,7 @@ export const LeadColumns = ({
           placement="left"
           overlayClassName="customTooltip"
         >
-          <span>{record?.status?.name}</span>
+          <span>{record?.status?.name || record?.status || "-"}</span>
         </Tooltip>
       ),
     },

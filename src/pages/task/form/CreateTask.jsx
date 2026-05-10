@@ -13,6 +13,7 @@ import {
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import FormHeader from "../../../components/moduleHeaders/FormHeader";
+import styled from "styled-components";
 import InputField from "../../../atoms/input/InputField";
 import SelectButtonWithId from "../../../atoms/select/SelectButtonWithId";
 import EResponse from "../../../atoms/response/EResponse";
@@ -27,6 +28,82 @@ import { checkAccess } from "../../../atoms/static";
 import FormButtons from "../../../atoms/button/FormButtons";
 import DynamicFieldRenderer from "../../../components/dynamic-fields/DynamicFieldRenderer";
 import { useFetchDynamicFieldsByModuleQuery } from "../../../features/allApi";
+
+const Card = styled.div`
+  background: #ffffff;
+  border: 1px solid #e6e6e6;
+  border-radius: 12px;
+  padding: 32px;
+  box-shadow: 0 6px 18px rgba(12, 20, 40, 0.06);
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  box-sizing: border-box;
+`;
+
+const StyledForm = styled(Form)`
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  position: relative;
+  min-height: calc(100vh - 220px);
+
+  @media (min-width: 640px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  label {
+    display: block;
+    font-size: 0.9rem;
+    color: #2b2b2b;
+    margin-bottom: 0.35rem;
+    font-weight: 600;
+  }
+
+  input[type="text"],
+  input[type="email"],
+  input[type="number"],
+  textarea,
+  select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    background: #fff;
+    font-size: 0.95rem;
+    color: #111827;
+    transition: border-color 0.12s ease, box-shadow 0.12s ease;
+    box-sizing: border-box;
+  }
+
+  textarea {
+    min-height: 88px;
+    resize: vertical;
+  }
+
+  input:focus,
+  textarea:focus,
+  select:focus {
+    outline: none;
+    border-color: #0b6bf4;
+    box-shadow: 0 0 0 3px rgba(11,107,244,0.08);
+  }
+
+  div > .react-select__control,
+  .select-control {
+    width: 100%;
+  }
+
+  & > div.col-span-2 {
+    grid-column: 1 / -1;
+  }
+
+  .field-error {
+    color: #e11d48;
+    font-size: 0.85rem;
+    margin-top: 0.35rem;
+  }
+`;
 
 const isAdminRoleName = (roleName) => {
   const normalized = String(roleName || "")
@@ -205,38 +282,31 @@ const CreateTask = ({ formValue, performCancel, goTo, skipApi, onFormSubmit }) =
           }}
         >
           {({ isSubmitting, errors, values, setFieldValue }) => (
-            <>
-              <Form
+            <Card>
+              <StyledForm>
+                {console.log(errors)}
+                {console.log(values)}
 
-              >
-                <div className="grid grid-cols-1 gap-y-6 sm:grid-cols-2"
-                  style={{ gap: "1rem" }}>
-                  {console.log(errors)}
-                  {console.log(values)}
+                <InputField required={true} name={"title"} label={"Title"} />
+                <DatePickerField require={true} label="Due Date" name="dueDate" />
 
-                  <InputField required={true} name={"title"} label={"Title"} />
-                  <DatePickerField require={true} label="Due Date" name="dueDate" />
+                <InputField
+                  isTextarea={true}
+                  required={true}
+                  name={"description"}
+                  label={"Description"}
+                />
 
-                  <InputField
-                    span={2}
-                    isTextarea={true}
-                    required={true}
-                    name={"description"}
-                    label={"Description"}
-                  />
-
-
-
-                  <SelectButtonWithArrayId
-                    array={system_user?.data}
-                    name={"assignedTo"}
-                    label={"AssignedTo"}
-                  />
-                  <SelectButton
-                    array={TaskStage}
-                    name={"taskStages"}
-                    label={"Task Stages"}
-                  />
+                <SelectButtonWithArrayId
+                  array={system_user?.data}
+                  name={"assignedTo"}
+                  label={"AssignedTo"}
+                />
+                <SelectButton
+                  array={TaskStage}
+                  name={"taskStages"}
+                  label={"Task Stages"}
+                />
 
                   {canManageSubtasks && (
                     <div
@@ -349,18 +419,15 @@ const CreateTask = ({ formValue, performCancel, goTo, skipApi, onFormSubmit }) =
                       />
                     </>
                   )}
-                </div>
-
-                <div className="col-span-2 flex justify-end mt-6">
+                <div className="col-span-2 flex justify-end mt-8 gap-3">
                   <FormButtons
                     isLoading={GetLeadResponse?.isLoading || GetUpdateLeadResponse?.isLoading}
                     onCancel={handleCancel}
                     isUpdate={!!formValue?._id}
                   />
                 </div>
-              </Form>
-
-            </>
+              </StyledForm>
+            </Card>
           )}
         </Formik>
       </div>

@@ -168,7 +168,7 @@ const Login = () => {
 
   useEffect(() => {
     if (!loading && userToken && user?._id && isAuthenticated) {
-      navigate("/dashboard");
+      navigate("/leads");
     }
   }, [user, loading, isAuthenticated, userToken]);
 

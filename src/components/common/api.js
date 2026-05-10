@@ -1,7 +1,7 @@
-// Backend URLs are intentionally blank in mock mode.
-// Keep exports intact so existing imports don’t break.
-export const url = "";
+const trimTrailingSlash = (value = "") => String(value).replace(/\/$/, "");
 
-export const nexturl = "";
+export const url = trimTrailingSlash(import.meta.env.VITE_API_URL || "http://localhost:5000/api/v1");
 
-export const socketURL = "";
+export const nexturl = trimTrailingSlash(import.meta.env.VITE_NEXT_URL || "");
+
+export const socketURL = trimTrailingSlash(import.meta.env.VITE_SOCKET_URL || "");

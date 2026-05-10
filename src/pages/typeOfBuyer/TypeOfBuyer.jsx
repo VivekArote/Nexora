@@ -45,6 +45,7 @@ const TypeOfBuyer = ({ lead_id, insideLead }) => {
     error: error,
     refetch,
   } = useFetchTypeOfBuyerQuery();
+  const typeOfBuyerRows = Array.isArray(data?.data?.items) ? data.data.items : [];
   const dispatch = useDispatch()
 
 
@@ -80,7 +81,7 @@ const TypeOfBuyer = ({ lead_id, insideLead }) => {
         {data ? (
           <>
 
-            <SimpleTable data={data} columns={TypeOfBuyerColumns({ handleEdit, handleDelete, user, modelName })} size={"small"} x={800} />
+            <SimpleTable data={typeOfBuyerRows} columns={TypeOfBuyerColumns({ handleEdit, handleDelete, user, modelName })} size={"small"} x={800} />
 
           </>
         ) : (

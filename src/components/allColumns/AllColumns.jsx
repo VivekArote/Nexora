@@ -5,6 +5,12 @@ import { BiRegistered } from "react-icons/bi";
 import { checkAccess, hasFeature } from "../../atoms/static";
 import moment from "moment";
 
+const isSuperAdminUser = (user) => {
+  const roleName = String(user?.role?.name || "").toUpperCase().replace(/\s+/g, "_");
+  const roleId = String(user?.role?._id || user?.role || "");
+  return roleName === "SUPER_ADMIN" || roleId === "role_super_admin";
+};
+
 export const TypeOfBuyerColumns = ({ handleEdit, handleDelete, user, modelName }) => [
     {
       title: <span>Sr. No.</span>,
@@ -34,7 +40,7 @@ export const TypeOfBuyerColumns = ({ handleEdit, handleDelete, user, modelName }
           <SolutionOutlined /> Description
         </span>
       ),
-      dataIndex: ["desc"],
+      dataIndex: ["description"],
       key: ["desc"],
     },
     {
@@ -54,14 +60,14 @@ export const TypeOfBuyerColumns = ({ handleEdit, handleDelete, user, modelName }
       fixed: "right",
       render: (_, record) => (
         <div style={{ display: "flex", gap: "10px" }}>
-          {checkAccess(user, modelName, "update") && (
+          {(checkAccess(user, modelName, "update") || isSuperAdminUser(user)) && (
             <EditOutlined
               className="edit-button"
               onClick={() => handleEdit(record)}
             />
           )}
   
-          {checkAccess(user, modelName, "delete") && (
+          {(checkAccess(user, modelName, "delete") || isSuperAdminUser(user)) && (
             <Popconfirm
               title="Sure To Delete?"
               onConfirm={() => handleDelete(record)}
@@ -103,7 +109,7 @@ export const TypeOfBuyerColumns = ({ handleEdit, handleDelete, user, modelName }
           <UserOutlined /> Description
         </span>
       ),
-      dataIndex: ["desc"],
+      dataIndex: ["description"],
       key: ["desc"],
     },
     {
@@ -123,14 +129,14 @@ export const TypeOfBuyerColumns = ({ handleEdit, handleDelete, user, modelName }
       fixed: "right",
       render: (_, record) => (
         <div style={{ display: "flex", gap: "10px" }}>
-          {checkAccess(user, modelName, "update") && (
+          {(checkAccess(user, modelName, "update") || isSuperAdminUser(user)) && (
             <EditOutlined
               className="edit-button"
               onClick={() => handleEdit(record)}
             />
           )}
   
-          {checkAccess(user, modelName, "delete") && (
+          {(checkAccess(user, modelName, "delete") || isSuperAdminUser(user)) && (
             <Popconfirm
               title="Sure To Delete?"
               onConfirm={() => handleDelete(record)}

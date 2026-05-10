@@ -5,7 +5,6 @@ import * as yup from "yup";
 import { Formik, Form, Field, ErrorMessage } from "formik";
 import {
   useCreateUserMutation,
-  useFetchUserRoleQuery,
   useUpdateUserMutation,
 } from "../../features/allApi";
 import EResponse from "../../atoms/response/EResponse";
@@ -15,7 +14,13 @@ import SelectButtonWithId from "../../atoms/select/SelectButtonWithId";
 import Dummy from "../../atoms/input/Dummy";
 import { useSelector } from "react-redux";
 import FormButtons from '../../atoms/button/FormButtons';
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
+
+const ROLE_OPTIONS = [
+  { _id: "employee", name: "Employee" },
+  { _id: "admin", name: "Admin" },
+  { _id: "super_admin", name: "Super Admin" },
+];
 
 const handleFormSubmit = ({
   values,
@@ -44,27 +49,25 @@ const handleFormSubmit = ({
     }
     updateUser(values);
   } else {
-    values.companyMaster = user?.companyMaster;
-    values.userType = "System";
-    values.isEmailVerified=true;
-    createUser(values);
+    createUser({
+      username: values.username,
+      fullName: values.name,
+      email: values.email,
+      password: values.password,
+      confirmPassword: values.cpassword,
+      role: values.role,
+      phone: values.mobileNo,
+    });
   }
 };
 const Register = ({ formData }) => {
   const [selectedRole, setSelectedRole] = useState("");
   const [selectedType, setSelectedType] = useState("");
+  const location = useLocation();
 
   const { isAuthenticated, userToken, user } = useSelector(
     (state) => state.user
   );
-  const userType = ["Client", "System"];
-  const {
-    data: roles,
-    isLoading: roles_isLoading,
-    isFetching: rolesfetch,
-  } = useFetchUserRoleQuery({
-    filterString: "",
-  });
   const handleUserTypeChange = (event) => {
     setSelectedType(event.target.value);
   };
@@ -112,13 +115,14 @@ const Register = ({ formData }) => {
   const handlcancel=()=>{
     navigate("/system-users")
   }
+  const successRedirect = location.pathname.startsWith("/system-users") ? "/system-users" : "/login";
   return (
     <>
       <EResponse
         error={GetUserResponse?.error?.data?.message}
         Response={GetUserResponse}
         type={"create"}
-        navigateTo={"/system-users"}
+        navigateTo={successRedirect}
       />
       <EResponse
         error={GetUpdateUserResponse?.error?.data?.message}
@@ -245,8 +249,7 @@ const Register = ({ formData }) => {
                 </div>
 
                 <SelectButtonWithId
-                  // required={true}
-                  array={roles?.data}
+                  array={ROLE_OPTIONS}
                   name={"role"}
                   label={"Role"}
                 />

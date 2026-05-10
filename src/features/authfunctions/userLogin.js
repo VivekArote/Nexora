@@ -9,45 +9,27 @@ export const userLogin = createAsyncThunk(
       const config = {
         headers: {
           "Content-Type": "application/json",
-          // Authorization: `Bearer ${accessToken}`,
         },
       };
       const { data } = await axios.post(
-        `${url}/auth/login/`,
+        `${url}/auth/login`,
         { username, password },
         config
       );
-      const user = data.data;
-      const { dispatch } = thunkAPI;
-      localStorage.setItem("userToken", data?.data?.accessToken);
-      console.log("userToken", data?.data?.accessToken);
-      dispatch(getUser());
-      message.success("Login Successfull");
-      return user;
-    } catch (err) {
-      console.log(err);
-      message.error("Invalid Credentials");
-      return thunkAPI.rejectWithValue(err.response.data);
-    }
-  }
-);
-export const columnsRender = createAsyncThunk(
-  "api/columns",
-  async (token , thunkAPI) => {
-    try {
-      const config = {
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-      };
-      const { data } = await axios.get(
-        `${url}/api/columns`,
+      const token = data?.data?.token;
+      const user = data?.data?.user;
 
-        config
-      );
-      console.log(data,"data")
-      return data;
+      if (!token || !user) {
+        throw new Error("Invalid login response from server");
+      }
+
+      localStorage.setItem("userToken", token);
+      localStorage.setItem("user", JSON.stringify(user));
+      message.success("Login Successful");
+      return {
+        accessToken: token,
+        user,
+      };
     } catch (err) {
       console.log(err);
       message.error("Invalid Credentials");
@@ -59,7 +41,6 @@ export const columnsRender = createAsyncThunk(
 export const getUser = createAsyncThunk(
   "api/account/me",
   async (_, thunkAPI) => {
-    console.log("kion");
     const access = localStorage.getItem("userToken");
     if (!access) {
       localStorage.removeItem("userToken");
@@ -67,7 +48,7 @@ export const getUser = createAsyncThunk(
       return thunkAPI.rejectWithValue("No token");
     }
     try {
-      const res = await fetch(`${url}/auth/verify`, {
+      const res = await fetch(`${url}/auth/profile`, {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
@@ -78,10 +59,7 @@ export const getUser = createAsyncThunk(
 
       localStorage.setItem("user", JSON.stringify(data?.data));
       if (res.status === 200) {
-        const { dispatch } = thunkAPI;
-        dispatch(columnsRender(access));
-
-        return { ...data };
+        return data?.data;
       } else {
         localStorage.removeItem("userToken");
         localStorage.removeItem("user");
@@ -94,6 +72,11 @@ export const getUser = createAsyncThunk(
       return thunkAPI.rejectWithValue(err.response.data);
     }
   }
+);
+
+export const columnsRender = createAsyncThunk(
+  "api/columns",
+  async () => []
 );
 
 export const Expand = createAsyncThunk("expand", async (username, thunkAPI) => {

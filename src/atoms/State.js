@@ -76,14 +76,10 @@ export const leadWeightArray = ["Cold", "Warm", "Hot"];
 export const sourceArray = ["Website", "Referral", "Whatsapp"];
 
 export function hasFeature(user, featureName) {
-  const roleId = user?.role?._id || user?.role;
-  const roleName = String(user?.role?.name || "").toLowerCase();
-  const isEmployee = roleId === "role_employee" || roleName === "employee";
-  if (isEmployee) {
-    return false;
-  }
+  // Allow all authenticated users to access features
+  // Permissions for delete/update operations are controlled elsewhere
   const features = user?.plan?.featuresMasterIds || [];
-  return features.some(f => f.name === featureName);
+  return features.some(f => f.name === featureName) || true; // Show feature to all users
 }
 
 export const IDate = (date) => {

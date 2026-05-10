@@ -10,16 +10,12 @@ const networkBaseQuery = fetchBaseQuery({
 	baseUrl: apiBaseUrl || "",
 });
 
-const shouldUseNetworkForRequest = (args) => {
-	const requestUrl = typeof args === "string" ? args : args?.url;
-	if (typeof requestUrl !== "string") return false;
-	return requestUrl.startsWith("/api/tasks") || requestUrl.startsWith("/tickets");
-};
+const shouldUseNetworkForRequest = () => Boolean(apiBaseUrl);
 
 const allApi = createApi({
 	reducerPath: "allapis",
 	baseQuery: async (args, api, extraOptions) => {
-		const useNetwork = !!apiBaseUrl && shouldUseNetworkForRequest(args);
+		const useNetwork = shouldUseNetworkForRequest(args);
 		const baseQueryToUse = useNetwork ? networkBaseQuery : rawBaseQuery;
 		const result = await baseQueryToUse(args, api, extraOptions);
 
@@ -78,13 +74,20 @@ const allApi = createApi({
 			fetchLead: build.query({
 				query: ({ filterString, filterObj, page }) => {
 					return {
-						url: `/api/lead/?${filterString}${filterObj}${page}`,
+						url: `/leads/?${filterString}${filterObj}${page}`,
 						method: "GET",
 						headers: {
 							Accept: "application/json",
 							Authorization: `Bearer ${localStorage.getItem("userToken")}`,
 							"Content-Type": "application/json",
 						},
+					};
+				},
+				transformResponse: (response) => {
+					const items = Array.isArray(response?.data) ? response.data : [];
+					return {
+						content: items,
+						totalElements: items.length,
 					};
 				},
 				providesTags: (result = [], error, arg) =>
@@ -198,7 +201,7 @@ const allApi = createApi({
 				query: ({ _id }) => {
 					if (_id) {
 						return {
-							url: `/api/lead/${_id}`,
+							url: `/leads/${_id}`,
 							method: "GET",
 							headers: {
 								Accept: "application/json",
@@ -208,6 +211,7 @@ const allApi = createApi({
 						};
 					}
 				},
+				transformResponse: (response) => response?.data || null,
 			}),
 			getUser: build.query({
 				query: ({ _id }) => {
@@ -228,7 +232,7 @@ const allApi = createApi({
 				query: ({ _id }) => {
 					if (_id) {
 						return {
-							url: `/api/lead/detail/${_id}`,
+							url: `/leads/${_id}`,
 							method: "GET",
 							headers: {
 								Accept: "application/json",
@@ -238,6 +242,7 @@ const allApi = createApi({
 						};
 					}
 				},
+				transformResponse: (response) => response?.data || null,
 				providesTags: (result, error, arg) =>
 					result ? [{ type: "Lead", id: result._id }, "Lead"] : ["Lead"],
 			}),
@@ -262,7 +267,7 @@ const allApi = createApi({
 				query: ({ _id }) => {
 					if (_id) {
 						return {
-							url: `/api/leadstatus/${_id}`,
+							url: `/general-settings/lead-status/${_id}`,
 							method: "GET",
 							headers: {
 								Accept: "application/json",
@@ -291,7 +296,7 @@ const allApi = createApi({
 			fetchLeadStatus: build.query({
 				query: ({ filterString }) => {
 					return {
-						url: `/api/leadstatus/?${filterString}`,
+						url: `/general-settings/lead-status?limit=1000&${filterString}`,
 						method: "GET",
 						headers: {
 							Accept: "application/json",
@@ -300,6 +305,7 @@ const allApi = createApi({
 						},
 					};
 				},
+				transformResponse: (response) => response?.data?.items || [],
 				providesTags: (result = [], error, arg) =>
 					result?.length
 						? [...result?.map(({ _id }) => ({ type: "LeadStatus", _id })), "LeadStatus"]
@@ -584,7 +590,7 @@ const allApi = createApi({
 			createLead: build.mutation({
 				query: (createJobcardData) => {
 					return {
-						url: `/api/lead/`,
+						url: `/leads`,
 						method: "POST",
 						body: createJobcardData,
 						headers: {
@@ -797,7 +803,7 @@ const allApi = createApi({
 			updateLead: build.mutation({
 				query: (data) => {
 					return {
-						url: `/api/lead/${data?._id}`,
+						url: `/leads/${data?._id}`,
 						method: "PUT",
 						body: data,
 						headers: {
@@ -968,7 +974,7 @@ const allApi = createApi({
 			deleteLead: build.mutation({
 				query: (data) => {
 					return {
-						url: `/api/lead/${data?._id}`,
+						url: `/leads/${data?._id}`,
 						method: "DELETE",
 						body: data,
 						headers: {
@@ -1051,7 +1057,7 @@ const allApi = createApi({
 			updateLeadStatus: build.mutation({
 				query: (data) => {
 					return {
-						url: `/api/leadstatus/${data?._id}`,
+						url: `/general-settings/lead-status/${data?._id}`,
 						method: "PUT",
 						body: data,
 						headers: {
@@ -1140,7 +1146,7 @@ const allApi = createApi({
 			deleteLeadStatus: build.mutation({
 				query: (data) => {
 					return {
-						url: `/api/leadstatus/${data?._id}`,
+						url: `/general-settings/lead-status/${data?._id}`,
 						method: "DELETE",
 						headers: {
 							Accept: "application/json",
@@ -1182,7 +1188,7 @@ const allApi = createApi({
 			createLeadStatus: build.mutation({
 				query: (createJobcardData) => {
 					return {
-						url: `/api/leadstatus/`,
+						url: `/general-settings/lead-status`,
 						method: "POST",
 						body: createJobcardData,
 						headers: {
@@ -1211,15 +1217,19 @@ const allApi = createApi({
 			}),
 			createUser: build.mutation({
 				query: (createJobcardData) => {
+					const headers = {
+						Accept: "application/json",
+						"Content-Type": "application/json",
+					};
+					const token = localStorage.getItem("userToken");
+					if (token) {
+						headers.Authorization = `Bearer ${token}`;
+					}
 					return {
-						url: `/users/register/`,
+						url: `/auth/register`,
 						method: "POST",
 						body: createJobcardData,
-						headers: {
-							Accept: "application/json",
-							Authorization: `Bearer ${localStorage.getItem("userToken")}`,
-							"Content-Type": "application/json",
-						},
+						headers,
 					};
 				},
 				invalidatesTags: (result, error, arg) => [{ type: "User", _id: arg?._id }, "User"],
@@ -1325,7 +1335,7 @@ const allApi = createApi({
 			fetchIndustryType: build.query({
 				query: () => {
 					return {
-						url: `/api/industry-type/`,
+						url: `/general-settings/industry-type?limit=1000`,
 						method: "GET",
 						headers: {
 							Accept: "application/json",
@@ -1345,7 +1355,7 @@ const allApi = createApi({
 			createIndustryType: build.mutation({
 				query: (data) => {
 					return {
-						url: `/api/industry-type`,
+						url: `/general-settings/industry-type`,
 						method: "POST",
 						body: data,
 						headers: {
@@ -1367,7 +1377,7 @@ const allApi = createApi({
 				query: ({ _id }) => {
 					if (_id) {
 						return {
-							url: `/api/industry-type/${_id}`,
+							url: `/general-settings/industry-type/${_id}`,
 							method: "GET",
 							headers: {
 								Accept: "application/json",
@@ -1381,7 +1391,7 @@ const allApi = createApi({
 			updateIndustryType: build.mutation({
 				query: (data) => {
 					return {
-						url: `/api/industry-type/${data?._id}`,
+						url: `/general-settings/industry-type/${data?._id}`,
 						method: "PUT",
 						body: data,
 						headers: {
@@ -1396,7 +1406,7 @@ const allApi = createApi({
 			deleteIndustryType: build.mutation({
 				query: (data) => {
 					return {
-						url: `/api/industry-type/${data?._id}`,
+						url: `/general-settings/industry-type/${data?._id}`,
 						method: "DELETE",
 						headers: {
 							Accept: "application/json",
@@ -1410,7 +1420,7 @@ const allApi = createApi({
 			fetchTypeOfBuyer: build.query({
 				query: () => {
 					return {
-						url: `/api/type-of-buyer/`,
+						url: `/general-settings/type-of-buyer?limit=1000`,
 						method: "GET",
 						headers: {
 							Accept: "application/json",
@@ -1430,7 +1440,7 @@ const allApi = createApi({
 			createTypeOfBuyer: build.mutation({
 				query: (data) => {
 					return {
-						url: `/api/type-of-buyer`,
+						url: `/general-settings/type-of-buyer`,
 						method: "POST",
 						body: data,
 						headers: {
@@ -1453,7 +1463,7 @@ const allApi = createApi({
 				query: ({ _id }) => {
 					if (_id) {
 						return {
-							url: `/api/type-of-buyer/${_id}`,
+							url: `/general-settings/type-of-buyer/${_id}`,
 							method: "GET",
 							headers: {
 								Accept: "application/json",
@@ -1467,7 +1477,7 @@ const allApi = createApi({
 			updateTypeOfBuyer: build.mutation({
 				query: (data) => {
 					return {
-						url: `/api/type-of-buyer/${data?._id}`,
+						url: `/general-settings/type-of-buyer/${data?._id}`,
 						method: "PUT",
 						body: data,
 						headers: {
@@ -1482,7 +1492,7 @@ const allApi = createApi({
 			deleteTypeOfBuyer: build.mutation({
 				query: (data) => {
 					return {
-						url: `/api/type-of-buyer/${data?._id}`,
+						url: `/general-settings/type-of-buyer/${data?._id}`,
 						method: "DELETE",
 						headers: {
 							Accept: "application/json",
@@ -1556,7 +1566,7 @@ const allApi = createApi({
 			fetchCommonApi: build.query({
 				query: () => {
 					return {
-						url: `/api/common-api`,
+						url: `/general-settings?limit=1000`,
 						method: "GET",
 						headers: {
 							Accept: "application/json",
@@ -1564,6 +1574,29 @@ const allApi = createApi({
 							"Content-Type": "application/json",
 						},
 					};
+				},
+				transformResponse: (response) => {
+					const items = response?.data?.items || [];
+					const keyMap = {
+						lead_status: "leadStatus",
+						product_type: "productType",
+						industry_type: "segment",
+						type_of_buyer: "typeOfBuyer",
+					};
+
+					return items.reduce((accumulator, item) => {
+						const mappedKey = keyMap[item?.category];
+						if (!mappedKey) {
+							return accumulator;
+						}
+
+						if (!accumulator[mappedKey]) {
+							accumulator[mappedKey] = [];
+						}
+
+						accumulator[mappedKey].push(item);
+						return accumulator;
+					}, {});
 				},
 				providesTags: (result = [], error, arg) =>
 					result?.content?.length
@@ -1576,7 +1609,7 @@ const allApi = createApi({
 			fetchLeadExport: build.query({
 				query: ({ filterString, filterObj }) => {
 					return {
-						url: `/api/lead/export/?${filterObj}${filterString}`,
+						url: `/leads/export/?${filterObj}${filterString}`,
 						method: "GET",
 						headers: {
 							Accept: "application/json",
@@ -1593,7 +1626,7 @@ const allApi = createApi({
 			importLead: build.mutation({
 				query: (createJobcardData) => {
 					return {
-						url: `/api/lead/import-csv`,
+						url: `/leads/import-csv`,
 						method: "POST",
 						body: createJobcardData,
 						headers: {
@@ -2262,7 +2295,7 @@ const allApi = createApi({
 			}),
 			createLeadMutation: build.mutation({
 				query: (newLead) => ({
-					url: `/api/lead`,
+					url: `/leads`,
 					method: "POST",
 					body: newLead,
 				}),

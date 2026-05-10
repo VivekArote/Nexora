@@ -50,6 +50,84 @@ const PlusButton = styled.div`
   }
 `;
 
+const Card = styled.div`
+  background: #ffffff;
+  border: 1px solid #e6e6e6;
+  border-radius: 12px;
+  padding: 20px 22px;
+  box-shadow: 0 6px 18px rgba(12, 20, 40, 0.06);
+  width: 100%;
+  box-sizing: border-box;
+`;
+
+const StyledForm = styled(Form)`
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  position: relative;
+  min-height: calc(100vh - 220px);
+
+  @media (min-width: 640px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  /* Target form controls inside this form to give consistent production-level styling */
+  label {
+    display: block;
+    font-size: 0.9rem;
+    color: #2b2b2b;
+    margin-bottom: 0.35rem;
+    font-weight: 600;
+  }
+
+  input[type="text"],
+  input[type="email"],
+  input[type="number"],
+  textarea,
+  select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    background: #fff;
+    font-size: 0.95rem;
+    color: #111827;
+    transition: border-color 0.12s ease, box-shadow 0.12s ease;
+    box-sizing: border-box;
+  }
+
+  textarea {
+    min-height: 88px;
+    resize: vertical;
+  }
+
+  input:focus,
+  textarea:focus,
+  select:focus {
+    outline: none;
+    border-color: #0b6bf4;
+    box-shadow: 0 0 0 3px rgba(11,107,244,0.08);
+  }
+
+  /* Make selects and custom components align nicely */
+  div > .react-select__control, /* react-select control fallback */
+  .select-control {
+    width: 100%;
+  }
+
+  /* Full width actions row */
+  & > div.col-span-2 {
+    grid-column: 1 / -1;
+  }
+
+  /* Small helper / error text */
+  .field-error {
+    color: #e11d48;
+    font-size: 0.85rem;
+    margin-top: 0.35rem;
+  }
+`;
+
 const PRIVILEGED_CREATE_LEAD_ROLES = new Set([
   "SUPER_ADMIN",
   "ADMIN",
@@ -386,14 +464,8 @@ const CreateLead = ({ formValue, performCancel, skipApi, onFormSubmit }) => {
           }}
         >
           {({ isSubmitting }) => (
-            <Form
-              className="grid grid-cols-1 gap-y-6 sm:grid-cols-2"
-              style={{
-                gap: "1rem",
-                position: "relative",
-                minHeight: "calc(100vh - 200px)",
-              }}
-            >
+            <Card>
+              <StyledForm>
               <AutoSelectDefaultLeadStatus
                 isEditMode={!!formValue?._id}
               />
@@ -519,7 +591,8 @@ const CreateLead = ({ formValue, performCancel, skipApi, onFormSubmit }) => {
                   isUpdate={!!formValue?._id}
                 />
               </div>
-            </Form>
+              </StyledForm>
+            </Card>
           )}
         </Formik>
       </div>

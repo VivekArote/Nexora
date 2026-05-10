@@ -95,7 +95,7 @@ const OverviewComponent = ({ data }) => {
               style={styles.detailItem}
               edit={"Address"}
               label={"Address"}
-              data={`${data?.info?.address}`}
+              data={`${data?.address || data?.info?.address || ""}`}
             />
             <EditButtonOverView
               toUpdate={data}
@@ -105,7 +105,7 @@ const OverviewComponent = ({ data }) => {
               style={styles.detailItem}
               edit={"City"}
               label={""}
-              data={`${data?.info?.city}`}
+              data={`${data?.city || data?.info?.city || ""}`}
             />
             <EditButtonOverView
               toUpdate={data}
@@ -115,7 +115,7 @@ const OverviewComponent = ({ data }) => {
               style={styles.detailItem}
               edit={"Country"}
               label={""}
-              data={data?.info?.country}
+              data={data?.country || data?.info?.country}
             />
           </div>
           <EditButtonOverView
@@ -146,7 +146,7 @@ const OverviewComponent = ({ data }) => {
             setEditThe={setEditThe}
             style={styles.detailItem}
             label={"Mobile"}
-            data={data?.info?.mobile}
+            data={data?.mobile || data?.info?.mobile}
           />
 
           <div style={styles.detailItem}>

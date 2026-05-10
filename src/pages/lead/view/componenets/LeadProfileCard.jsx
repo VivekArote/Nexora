@@ -8,7 +8,7 @@ const LeadProfileCard = ({lead}) => {
     <Card style={{ width: '300px',position:"static" }} className='lead-profile-card'>
     <div style={{ textAlign: 'center' }}>
       <img src="https://via.placeholder.com/100" alt="Profile" style={{ borderRadius: '50%' }} />
-      <h2>{lead?.name}</h2>
+      <h2>{lead?.name || `${lead?.firstName || ""} ${lead?.lastName || ""}`.trim()}</h2>
       <p>{lead?.createdBy?.name} @Nexora</p>
       <div>
         <StarOutlined style={{ color: '#fadb14' }} />
@@ -24,9 +24,9 @@ const LeadProfileCard = ({lead}) => {
     <div>
       <h3>Contact Information</h3>
       <p><MailOutlined /> {lead?.email}</p>
-      <p><PhoneOutlined /> {lead?.info?.mobile}</p>
-      <p><HomeOutlined /> {lead?.info?.address}</p>
-      <p><HomeOutlined /> {lead?.info?.city}, {lead?.info?.country}</p>
+      <p><PhoneOutlined /> {lead?.mobile || lead?.info?.mobile}</p>
+      <p><HomeOutlined /> {lead?.address || lead?.info?.address}</p>
+      <p><HomeOutlined /> {lead?.city || lead?.info?.city}, {lead?.country || lead?.info?.country}</p>
     </div>
   </Card>
   )

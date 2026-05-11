@@ -3,6 +3,7 @@ import FilterButton from '../../../atoms/button/FilterButton'
 import CustomModel from '../../../atoms/model/CustomModel'
 import Lead from '../../../pages/lead/Lead'
 import { RiMoneyDollarCircleLine } from 'react-icons/ri'
+import { message } from 'antd'
 
 // Utility to check if a filter is active
 function isFilterActive(value, key) {
@@ -16,19 +17,17 @@ function isFilterActive(value, key) {
 const LeadFilterButton = ({filterUltimate,setFilterUltimate}) => {
     const [leadShow, setLeadShow] = useState(false);
     const selectLead=(data)=>{
-  
-  console.log(data)
-  setFilterUltimate((prevState) => ({
-    ...prevState,
-    lead: data,
-  }));
+      setFilterUltimate((prevState) => ({
+        ...prevState,
+        lead: data,
+      }));
       setLeadShow(false)
       message.success("Lead Selected")
   }
   return (
     <>
           <FilterButton
-        label= {`${filterUltimate?.lead?.length > 1 ? "Change" : "Select"} lead`}
+        label= {`${filterUltimate?.lead ? "Change" : "Select"} lead`}
         icon={<RiMoneyDollarCircleLine />}
         onClick={() => setLeadShow(true)}
         active={isFilterActive(filterUltimate?.lead, "lead")}

@@ -14,7 +14,7 @@ const Label = styled.label`
 
 const Select = styled.select`
   padding: 3px;
-  border: 1px solid ${props => props.error ? 'red' : '#ccc'};
+  border: 1px solid ${props => props.$error ? 'red' : '#ccc'};
   border-radius: 4px;
   /* font-size: 16px; */
   background-color: ${props => props.disabled ? '#f5f5f5' : 'white'};
@@ -28,7 +28,7 @@ const Select = styled.select`
 const Option = styled.option``;
 
 const SelectDropdown = ({
-  options,
+  options = [],
   selected,
   onChange,
   label,
@@ -44,10 +44,10 @@ const SelectDropdown = ({
         value={selected}
         onChange={e => onChange(e.target.value)}
         disabled={disabled}
-        error={error}
+        $error={error}
       >
         <Option value={''} >{placeholder}</Option>
-        {options.map((option, index) => {
+        {(Array.isArray(options) ? options : []).map((option, index) => {
           if (typeof option === 'object' && option !== null) {
             return (
               <Option

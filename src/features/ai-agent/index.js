@@ -1,2 +1,2 @@
-import AiAgentChat from './AiAgentChat';
-export default AiAgentChat; 
+import AIAssistantChat from './AiAgentChat';
+export default AIAssistantChat;

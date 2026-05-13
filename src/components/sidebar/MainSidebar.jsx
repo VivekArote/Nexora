@@ -12,6 +12,7 @@ import {
   Settings,
   ChevronDown,
   ChevronRight,
+  Bot,
 } from "lucide-react";
 import { SidebarItem } from "./sideBar";
 import { useSelector } from "react-redux";
@@ -139,6 +140,12 @@ const MainSidebar = () => {
           active={location.pathname === "/tickets"}
         />
       )}
+      <SidebarItem
+        icon={<Bot size={20} />}
+        text="AI Assistant"
+        to="/ai-agent"
+        active={location.pathname.startsWith("/ai-agent")}
+      />
       <hr />
       {/* User Setting Main Menu */}
       {showUserSetting && (

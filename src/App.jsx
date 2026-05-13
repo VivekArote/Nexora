@@ -27,6 +27,8 @@ import MainTask from "./pages/task/form/MainTask";
 
 import Product from "./pages/product/Product";
 
+import AIAgent from "./pages/ai-agent/AIAgent";
+
 import DealOverview from "./pages/deal/DealOverview";
 import CreateDeal from "./pages/deal/form/CreateDeal";
 import MainDeal from "./pages/deal/form/MainDeal";
@@ -169,6 +171,10 @@ function App() {
 
               {/* Products */}
               <Route path="/products" element={<Product />} />
+
+              {/* AI Agent */}
+              <Route path="/ai-agent" element={<AIAgent />} />
+              <Route path="/ai-agent/:chatId" element={<AIAgent />} />
 
               {/* General Settings */}
               <Route path="/profile" element={<Profile />} />

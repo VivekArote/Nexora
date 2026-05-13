@@ -49,6 +49,7 @@ const SelectOneValueFilter = ({
   array,
   label,
   admin,
+  onClose,
 }) => {
   const [dropdownSelection, setDropdownSelection] = useState("");
 
@@ -57,6 +58,7 @@ const SelectOneValueFilter = ({
       ...prevState,
       [nameKey]: value,
     }));
+    onClose?.();
   };
 
   const handleReset = () => {
@@ -65,6 +67,7 @@ const SelectOneValueFilter = ({
       ...prevState,
       [nameKey]: "",
     }));
+    onClose?.();
   };
   SelectDropDownForAdmin;
   return (

@@ -20,7 +20,7 @@ const MeetingFilterHeader = ({ filterUltimate, setFilterUltimate }) => {
   const { user, userToken, loading } = useSelector((state) => state.user);
 
   return (
-		<>
+		<div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.75rem" }}>
 			<LeadFilterButton
 				filterUltimate={filterUltimate}
 				setFilterUltimate={setFilterUltimate}
@@ -28,11 +28,12 @@ const MeetingFilterHeader = ({ filterUltimate, setFilterUltimate }) => {
 			<FilterButton
 				label="Meeting Type"
 				icon={<GiModernCity />}
-				active={!!filterUltimate["Meeting Type"]}
+				active={!!filterUltimate["meetingType"]}
 				customContent={
 					<SelectOneValueFilter
 						array={meetingTypeArray}
-						nameKey={"Meeting Type"}
+						nameKey={"meetingType"}
+						label="Meeting Type"
 						filterUltimate={filterUltimate}
 						setFilterUltimate={setFilterUltimate}
 					/>
@@ -41,11 +42,12 @@ const MeetingFilterHeader = ({ filterUltimate, setFilterUltimate }) => {
 			<FilterButton
 				label="Platform"
 				icon={<GiModernCity />}
-				active={!!filterUltimate["Platform"]}
+				active={!!filterUltimate["platForm"]}
 				customContent={
 					<SelectOneValueFilter
 						array={platFormArray}
-						nameKey={"Platform"}
+						nameKey={"platForm"}
+						label="Platform"
 						filterUltimate={filterUltimate}
 						setFilterUltimate={setFilterUltimate}
 					/>
@@ -55,12 +57,13 @@ const MeetingFilterHeader = ({ filterUltimate, setFilterUltimate }) => {
 				<FilterButton
 					label="Assigned To"
 					icon={<VscTypeHierarchySub />}
-					active={!!filterUltimate["Assigned To"]}
+					active={!!filterUltimate["assignedTo"]}
 					customContent={
 						<SelectOneValueFilter
 							admin={true}
 							array={system_user?.data}
-							nameKey={"Assigned To"}
+							nameKey={"assignedTo"}
+							label="Assigned To"
 							filterUltimate={filterUltimate}
 							setFilterUltimate={setFilterUltimate}
 						/>
@@ -70,18 +73,19 @@ const MeetingFilterHeader = ({ filterUltimate, setFilterUltimate }) => {
 			<FilterButton
 				label="Created By"
 				icon={<MdCurrencyBitcoin />}
-				active={!!filterUltimate["Created By"]}
+				active={!!filterUltimate["createdBy"]}
 				customContent={
 					<SelectOneValueFilter
 						admin={true}
 						array={system_user?.data}
-						nameKey={"Created By"}
+						nameKey={"createdBy"}
+						label="Created By"
 						filterUltimate={filterUltimate}
 						setFilterUltimate={setFilterUltimate}
 					/>
 				}
 			/>
-		</>
+		</div>
   );
 };
 

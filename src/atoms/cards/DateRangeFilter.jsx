@@ -36,9 +36,13 @@ const StyledButton = styled(Button)`
 
 const DateRangeFilter = ({ nameKey, setFilterUltimate, filterUltimate }) => {
   const handleDateChange = (dates) => {
+    const serializableDates = Array.isArray(dates)
+      ? dates.map((date) => (date ? date.toISOString() : null))
+      : [];
+
     setFilterUltimate((prevState) => ({
       ...prevState,
-      [nameKey]: dates,
+      [nameKey]: serializableDates,
     }));
   };
 
@@ -52,9 +56,10 @@ const DateRangeFilter = ({ nameKey, setFilterUltimate, filterUltimate }) => {
   return (
     <StyledCard title="Select Date Range">
       <RangePicker
-        value={filterUltimate[nameKey]}
+        value={Array.isArray(filterUltimate[nameKey]) ? filterUltimate[nameKey].map((date) => (date ? moment(date) : null)) : []}
         onChange={handleDateChange}
         format="YYYY-MM-DD"
+        getPopupContainer={(triggerNode) => triggerNode?.parentElement || document.body}
       />
       <CreatedFilterActions>
  

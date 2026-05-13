@@ -432,7 +432,7 @@ const allApi = createApi({
 			}),
 			fetchMeeting: build.query({
 				query: ({ filterString, filterObj, page, lead_id }) => {
-					const url = `/api/meetings/?${lead_id}${filterObj}${filterString}${page}`;
+					const url = `/meetings/?${lead_id}${filterObj}${filterString}${page}`;
 
 					return {
 						url,
@@ -443,6 +443,9 @@ const allApi = createApi({
 							"Content-Type": "application/json",
 						},
 					};
+				},
+				transformResponse: (response) => {
+					return response?.data || { content: [], totalElements: 0, pages: 0, currentPage: 0 };
 				},
 				providesTags: (result = [], error, arg) =>
 					result?.content?.length
@@ -490,7 +493,7 @@ const allApi = createApi({
 				query: ({ _id }) => {
 					if (_id) {
 						return {
-							url: `/api/meetings/${_id}`,
+							url: `/meetings/${_id}`,
 							method: "GET",
 							headers: {
 								Accept: "application/json",
@@ -499,6 +502,9 @@ const allApi = createApi({
 							},
 						};
 					}
+				},
+				transformResponse: (response) => {
+					return response?.data || null;
 				},
 			}),
 			getCall: build.query({
@@ -663,7 +669,7 @@ const allApi = createApi({
 			updateMeeting: build.mutation({
 				query: (data) => {
 					return {
-						url: `/api/meetings/${data?._id}`,
+						url: `/meetings/${data?._id}`,
 						method: "PUT",
 						body: data,
 						headers: {
@@ -673,15 +679,18 @@ const allApi = createApi({
 						},
 					};
 				},
+				transformResponse: (response) => {
+					return response?.data || null;
+				},
 				invalidatesTags: (result, error, arg) => [
 					{ type: "Meeting", _id: arg._id },
-					{ type: "Activity", _id: arg._id },
+					{ type: "Activity", _id: arg?._id },
 				],
 			}),
 			deleteMeeting: build.mutation({
 				query: (data) => {
 					return {
-						url: `/api/meetings/${data?._id}`,
+						url: `/meetings/${data?._id}`,
 						method: "DELETE",
 						headers: {
 							Accept: "application/json",
@@ -689,6 +698,9 @@ const allApi = createApi({
 							"Content-Type": "application/json",
 						},
 					};
+				},
+				transformResponse: (response) => {
+					return response?.data || null;
 				},
 				invalidatesTags: (result, error, arg) => [
 					{ type: "Meeting", _id: arg._id },
@@ -698,7 +710,7 @@ const allApi = createApi({
 			createMeeting: build.mutation({
 				query: (data) => {
 					return {
-						url: `/api/meetings/`,
+						url: `/meetings/`,
 						method: "POST",
 						body: data,
 						headers: {
@@ -708,9 +720,12 @@ const allApi = createApi({
 						},
 					};
 				},
+				transformResponse: (response) => {
+					return response?.data || null;
+				},
 				invalidatesTags: (result, error, arg) => [
-					{ type: "Meeting", _id: arg._id },
-					{ type: "Activity", _id: arg._id },
+					"Meeting",
+					{ type: "Activity", _id: arg?.lead },
 				],
 			}),
 			updateCall: build.mutation({

@@ -296,7 +296,7 @@ if(GetUpdateUserResponse?.isSuccess){
           View {!user?.taskKanban ? <>Kanban</> : <>Table</>}
         </Button>
 
-        {user?.taskKanban&&data?.length>0 ? (
+        {user?.taskKanban&&data?.content?.length>0 ? (
 
           <TaskKanban dataMain={data} fetch={fetch} isLoading={isLoading}/>
         ) : (

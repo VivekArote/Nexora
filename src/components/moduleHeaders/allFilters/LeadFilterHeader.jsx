@@ -9,7 +9,8 @@ import { SiSourcetree, SiInstatus } from "react-icons/si";
 import { VscTypeHierarchySub } from "react-icons/vsc";
 import { checkAccess } from "../../../atoms/static";
 import { useSelector } from "react-redux";
-import useLeadStatusOptions from "../../../utils/useLeadStatusOptions";
+
+const leadStatusFilterOptions = ["Active", "Inactive", "Pending"];
 
 const LeadFilterHeader = ({ filterUltimate, setFilterUltimate }) => {
   const { user } = useSelector((state) => state.user);
@@ -18,7 +19,6 @@ const LeadFilterHeader = ({ filterUltimate, setFilterUltimate }) => {
     isLoading: system_isLoading,
     isFetching: system_fetch,
   } = useFetchUserQuery({ type: `userType=System` });
-  const { leadStatusOptions } = useLeadStatusOptions();
   return (
     <>
       <FilterButton
@@ -32,6 +32,7 @@ const LeadFilterHeader = ({ filterUltimate, setFilterUltimate }) => {
             label={"City"}
             filterUltimate={filterUltimate}
             setFilterUltimate={setFilterUltimate}
+            allowCustomValue={true}
           />
         }
       />{" "}
@@ -55,8 +56,7 @@ const LeadFilterHeader = ({ filterUltimate, setFilterUltimate }) => {
         active={!!filterUltimate["status"]}
         customContent={
           <SelectOneValueFilter
-          admin={true}
-            array={leadStatusOptions}
+            array={leadStatusFilterOptions}
             nameKey={"status"}
             label="Status"
             filterUltimate={filterUltimate}

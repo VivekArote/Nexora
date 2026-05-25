@@ -143,7 +143,7 @@ const CreateProduct = ({ formValue, performCancel, lead }) => {
                     name={"priceType"}
                     label={"Price Type"}
                   />
-                  {values?.priceType === "Subscription" && (
+                  {values?.priceType === "Subscription Cycle" && (
                     <>
                       <InputField
                         required={true}

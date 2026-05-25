@@ -253,13 +253,13 @@ export const rolesArray = [
   "CTO",
 ];
 
-export const dealTypeArray = ["New", "EXPANSION", "Profession Services"];
+export const dealTypeArray = ["New", "Expansion", "Profession Services"];
 export const dealStagesArray = [
   "New",
   "Qualification",
   "Discovery",
   "Demo",
-  "Neigotiation",
+  "Negotiation",
   "Won",
   "Lost",
 ];
@@ -289,7 +289,7 @@ export const dealStagesArrayReason = [
     reason: false,
   },
   {
-    name: "Neigotiation",
+    name: "Negotiation",
     reason: false,
   },
   {

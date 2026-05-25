@@ -13,7 +13,6 @@ import {
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import FormHeader from "../../../components/moduleHeaders/FormHeader";
-import styled from "styled-components";
 import InputField from "../../../atoms/input/InputField";
 import SelectButtonWithId from "../../../atoms/select/SelectButtonWithId";
 import EResponse from "../../../atoms/response/EResponse";
@@ -29,81 +28,7 @@ import FormButtons from "../../../atoms/button/FormButtons";
 import DynamicFieldRenderer from "../../../components/dynamic-fields/DynamicFieldRenderer";
 import { useFetchDynamicFieldsByModuleQuery } from "../../../features/allApi";
 
-const Card = styled.div`
-  background: #ffffff;
-  border: 1px solid #e6e6e6;
-  border-radius: 12px;
-  padding: 32px;
-  box-shadow: 0 6px 18px rgba(12, 20, 40, 0.06);
-  width: 100%;
-  max-width: 1000px;
-  margin: 0 auto;
-  box-sizing: border-box;
-`;
 
-const StyledForm = styled(Form)`
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1rem;
-  position: relative;
-  min-height: calc(100vh - 220px);
-
-  @media (min-width: 640px) {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  label {
-    display: block;
-    font-size: 0.9rem;
-    color: #2b2b2b;
-    margin-bottom: 0.35rem;
-    font-weight: 600;
-  }
-
-  input[type="text"],
-  input[type="email"],
-  input[type="number"],
-  textarea,
-  select {
-    width: 100%;
-    padding: 10px 12px;
-    border: 1px solid #d1d5db;
-    border-radius: 8px;
-    background: #fff;
-    font-size: 0.95rem;
-    color: #111827;
-    transition: border-color 0.12s ease, box-shadow 0.12s ease;
-    box-sizing: border-box;
-  }
-
-  textarea {
-    min-height: 88px;
-    resize: vertical;
-  }
-
-  input:focus,
-  textarea:focus,
-  select:focus {
-    outline: none;
-    border-color: #0b6bf4;
-    box-shadow: 0 0 0 3px rgba(11,107,244,0.08);
-  }
-
-  div > .react-select__control,
-  .select-control {
-    width: 100%;
-  }
-
-  & > div.col-span-2 {
-    grid-column: 1 / -1;
-  }
-
-  .field-error {
-    color: #e11d48;
-    font-size: 0.85rem;
-    margin-top: 0.35rem;
-  }
-`;
 
 const isAdminRoleName = (roleName) => {
   const normalized = String(roleName || "")
@@ -195,7 +120,7 @@ const CreateTask = ({ formValue, performCancel, goTo, skipApi, onFormSubmit }) =
     navigate('/tasks');
   }
   return (
-    <div>
+    <div className="flex min-h-full flex-1 flex-col">
       {!skipApi && (
         <>
           <EResponse
@@ -282,8 +207,8 @@ const CreateTask = ({ formValue, performCancel, goTo, skipApi, onFormSubmit }) =
           }}
         >
           {({ isSubmitting, errors, values, setFieldValue }) => (
-            <Card>
-              <StyledForm>
+            <Form>
+              <div className="grid grid-cols-1 gap-y-6 sm:grid-cols-2" style={{ gap: "1rem" }}>
                 {console.log(errors)}
                 {console.log(values)}
 
@@ -308,126 +233,78 @@ const CreateTask = ({ formValue, performCancel, goTo, skipApi, onFormSubmit }) =
                   label={"Task Stages"}
                 />
 
-                  {canManageSubtasks && (
-                    <div
-                      className="col-span-2"
-                      style={{
-                        border: "1px solid #dbe7ff",
-                        borderRadius: "12px",
-                        background: "#f8fbff",
-                        padding: "14px",
-                      }}
-                    >
-                      <div
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "space-between",
-                          marginBottom: "10px",
+                {canManageSubtasks && (
+                  <div className="col-span-2 border rounded-lg bg-[#f8fbff] border-[#dbe7ff] p-4">
+                    <div className="flex items-center justify-between mb-2">
+                      <div className="text-[15px] font-semibold text-slate-900">Task Todo / Subtasks</div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const current = Array.isArray(values?.subtasks) ? values.subtasks : [];
+                          setFieldValue("subtasks", [
+                            ...current,
+                            { title: "", isDone: false, assignedTo: "" },
+                          ]);
                         }}
+                        className="border border-[#c8dafc] bg-white text-[#0b6bf4] rounded-md px-3 py-1.5 font-semibold cursor-pointer"
                       >
-                        <div style={{ fontSize: "15px", fontWeight: 600, color: "#0f172a" }}>
-                          Task Todo / Subtasks
-                        </div>
+                        + Add Subtask
+                      </button>
+                    </div>
+
+                    {(Array.isArray(values?.subtasks) ? values.subtasks : []).length === 0 && (
+                      <div className="text-sm text-slate-500">No subtasks added yet.</div>
+                    )}
+
+                    {(Array.isArray(values?.subtasks) ? values.subtasks : []).map((subtask, index) => (
+                      <div key={index} className="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-2 mt-2">
+                        <input
+                          type="text"
+                          value={subtask?.title || ""}
+                          placeholder="Subtask title"
+                          onChange={(e) => {
+                            const list = [...(values?.subtasks || [])];
+                            list[index] = { ...(list[index] || {}), title: e.target.value };
+                            setFieldValue("subtasks", list);
+                          }}
+                          className="border border-[#d4e1f7] rounded-md px-3 py-2 text-sm"
+                        />
                         <button
                           type="button"
                           onClick={() => {
-                            const current = Array.isArray(values?.subtasks) ? values.subtasks : [];
-                            setFieldValue("subtasks", [
-                              ...current,
-                              { title: "", isDone: false, assignedTo: "" },
-                            ]);
+                            const list = (values?.subtasks || []).filter((_, idx) => idx !== index);
+                            setFieldValue("subtasks", list);
                           }}
-                          style={{
-                            border: "1px solid #c8dafc",
-                            background: "#fff",
-                            color: "#0b6bf4",
-                            borderRadius: "8px",
-                            padding: "6px 10px",
-                            fontWeight: 600,
-                            cursor: "pointer",
-                          }}
+                          className="border border-[#fecaca] bg-[#fff1f2] text-[#be123c] rounded-md px-3 py-2 font-semibold cursor-pointer"
                         >
-                          + Add Subtask
+                          Remove
                         </button>
                       </div>
+                    ))}
+                  </div>
+                )}
 
-                      {(Array.isArray(values?.subtasks) ? values.subtasks : []).length === 0 && (
-                        <div style={{ fontSize: "13px", color: "#64748b" }}>
-                          No subtasks added yet.
-                        </div>
-                      )}
+                <Dummy />
 
-                      {(Array.isArray(values?.subtasks) ? values.subtasks : []).map((subtask, index) => (
-                        <div
-                          key={index}
-                          style={{
-                            display: "grid",
-                            gridTemplateColumns: "1fr auto",
-                            gap: "8px",
-                            marginTop: "8px",
-                          }}
-                        >
-                          <input
-                            type="text"
-                            value={subtask?.title || ""}
-                            placeholder="Subtask title"
-                            onChange={(e) => {
-                              const list = [...(values?.subtasks || [])];
-                              list[index] = { ...(list[index] || {}), title: e.target.value };
-                              setFieldValue("subtasks", list);
-                            }}
-                            style={{
-                              border: "1px solid #d4e1f7",
-                              borderRadius: "8px",
-                              padding: "8px 10px",
-                              fontSize: "14px",
-                            }}
-                          />
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const list = (values?.subtasks || []).filter((_, idx) => idx !== index);
-                              setFieldValue("subtasks", list);
-                            }}
-                            style={{
-                              border: "1px solid #fecaca",
-                              background: "#fff1f2",
-                              color: "#be123c",
-                              borderRadius: "8px",
-                              padding: "8px 10px",
-                              fontWeight: 600,
-                              cursor: "pointer",
-                            }}
-                          >
-                            Remove
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-
-                  <Dummy />
-
-                  {/* Dynamic Fields Section */}
-                  {dynamicFields && dynamicFields.length > 0 && (
-                    <>
-                      <DynamicFieldRenderer 
-                        fields={dynamicFields}
-                        initialValues={formValue?._id ? formValue : {}}
-                        mode="edit"
-                      />
-                    </>
-                  )}
-                <div className="col-span-2 flex justify-end mt-8 gap-3">
-                  <FormButtons
-                    isLoading={GetLeadResponse?.isLoading || GetUpdateLeadResponse?.isLoading}
-                    onCancel={handleCancel}
-                    isUpdate={!!formValue?._id}
-                  />
-                </div>
-              </StyledForm>
-            </Card>
+                {/* Dynamic Fields Section */}
+                {dynamicFields && dynamicFields.length > 0 && (
+                  <>
+                    <DynamicFieldRenderer 
+                      fields={dynamicFields}
+                      initialValues={formValue?._id ? formValue : {}}
+                      mode="edit"
+                    />
+                  </>
+                )}
+              </div>
+              <div className="col-span-2 flex justify-end mt-8 gap-3">
+                <FormButtons
+                  isLoading={GetLeadResponse?.isLoading || GetUpdateLeadResponse?.isLoading}
+                  onCancel={handleCancel}
+                  isUpdate={!!formValue?._id}
+                />
+              </div>
+            </Form>
           )}
         </Formik>
       </div>

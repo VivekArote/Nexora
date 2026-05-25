@@ -24,6 +24,7 @@ import {
   dealStagesArray,
   dealTypeArray,
   FinalTotal,
+  FinalTotalDiscount,
   priceTypeArray,
   productType,
 } from "../../../atoms/State";
@@ -36,15 +37,85 @@ import FormButtons from '../../../atoms/button/FormButtons';
 import DynamicFieldRenderer from "../../../components/dynamic-fields/DynamicFieldRenderer";
 import { useFetchDynamicFieldsByModuleQuery } from "../../../features/allApi";
 
-const CreateDeal = ({ formValue, performCancel, lead_id }) => {
-  const handleSubmit = (values, createLead, formValue, updateLead, user, dynamicFields) => {
+const objectIdPattern = /^[0-9a-fA-F]{24}$/;
+
+const toNumberOrZero = (value) => {
+  const numericValue = Number(value);
+  return Number.isFinite(numericValue) ? numericValue : 0;
+};
+
+const getId = (value) => {
+  if (!value) return "";
+  if (typeof value === "string") return value;
+  return value._id || value.id || "";
+};
+
+const normalizeDealProduct = (product) => {
+  const productId = getId(product?.productId) || getId(product);
+  const productType =
+    typeof product?.productType === "object" && product?.productType
+      ? product.productType.name || product.productType._id || ""
+      : product?.productType || "";
+
+  return {
+    ...(objectIdPattern.test(productId) ? { productId } : {}),
+    name: product?.name || "",
+    productType,
+    priceType: product?.priceType || "",
+    price: toNumberOrZero(product?.price),
+    discount: toNumberOrZero(product?.discount),
+    quantity: toNumberOrZero(product?.quantity) || 1,
+    total: toNumberOrZero(product?.total) || toNumberOrZero(product?.price) * (toNumberOrZero(product?.quantity) || 1),
+  };
+};
+
+const CreateDeal = ({ formValue, performCancel: externalPerformCancel, lead_id }) => {
+  const navigate = useNavigate();
+  const { isAuthenticated, userToken, loading, user } = useSelector(
+    (state) => state.user
+  );
+
+  // Fetch dynamic fields for deal module
+  const { data: dynamicFields, isLoading: dynamicFieldsLoading } = useFetchDynamicFieldsByModuleQuery({ moduleType: "deal" });
+
+  const [createLead, GetLeadResponse] = useCreateDealMutation();
+  const [updateLead, GetUpdateLeadResponse] = useUpdateDealMutation();
+  
+  const performCancel = externalPerformCancel || (() => navigate("/deals"));
+
+  const handleCancel = () => {
+    navigate("/deals");
+  };
+
+  const initializeDynamicFields = () => {
+    const dynamicFieldValues = {};
+    if (dynamicFields && Array.isArray(dynamicFields)) {
+      dynamicFields.forEach(field => {
+        dynamicFieldValues[field.fieldName] = "";
+      });
+    }
+    return dynamicFieldValues;
+  };
+
+  const initialValues = {
+    dealType: "",
+    dealStages: "",
+    currencyType: "",
+    dealValue: "",
+    product: [],
+    lead: lead_id || "",
+    totalWithDiscount: "",
+    ...initializeDynamicFields(),
+  };
+
+  const handleSubmit = (values) => {
     if (!values?.lead) {
       return message.error("Select Lead");
     }
     
     // Extract dynamic field values
     const dynamicFieldValues = {};
-    if (dynamicFields) {
+    if (dynamicFields && Array.isArray(dynamicFields)) {
       dynamicFields.forEach(field => {
         if (values[field.fieldName] !== undefined) {
           dynamicFieldValues[field.fieldName] = values[field.fieldName];
@@ -54,31 +125,27 @@ const CreateDeal = ({ formValue, performCancel, lead_id }) => {
     
     // Add dynamic fields to the form data
     const formData = {
-      ...values,
-      dynamicFields: dynamicFieldValues
+      dealType: values.dealType,
+      dealStages: values.dealStages,
+      currencyType: values.currencyType,
+      dealValue: toNumberOrZero(values.dealValue),
+      product: Array.isArray(values.product)
+        ? values.product.map(normalizeDealProduct)
+        : [],
+      lead: getId(values.lead),
+      totalWithDiscount:
+        values.totalWithDiscount === "" || values.totalWithDiscount === null || values.totalWithDiscount === undefined
+          ? toNumberOrZero(FinalTotal(values.product)) - toNumberOrZero(FinalTotalDiscount(values.product, values?.discount || 0))
+          : toNumberOrZero(values.totalWithDiscount),
+      ...(Object.keys(dynamicFieldValues).length > 0 && { dynamicFields: dynamicFieldValues })
     };
     
     if (formValue?._id) {
-      updateLead(formData);
+      updateLead({ ...formData, _id: formValue._id });
     } else {
       formData.createdBy = user?._id;
-      console.log(formData);
       createLead(formData);
     }
-    // console.log(values)
-  };
-  const initialValues = {
-    dealType: "",
-    dealStages: "",
-    currencyType: "",
-    dealValue: "",
-    product: [],
-    lead: lead_id, // Example ObjectId for lead
-    totalWithDiscount: "",
-  };
-  const [modelShow, setModelShow] = useState(false);
-  const performCancel2 = () => {
-    setModelShow(false);
   };
 
   const productSchema = yup.object().shape({
@@ -110,36 +177,30 @@ const CreateDeal = ({ formValue, performCancel, lead_id }) => {
       .required("Deal value is required")
       .positive("Deal value must be positive"),
     product: yup.array(),
-    lead: yup.string().nullable(),
+    lead: yup.string().required("Lead is required"),
     totalWithDiscount: yup.number().nullable(),
   });
-  const navigate = useNavigate();
-  const { isAuthenticated, userToken, loading, user } = useSelector(
-    (state) => state.user
-  );
 
-  // Fetch dynamic fields for deal module
-  const { data: dynamicFields } = useFetchDynamicFieldsByModuleQuery({ moduleType: "deal" });
+  const [modelShow, setModelShow] = useState(false);
+  const performCancel2 = () => {
+    setModelShow(false);
+  };
 
-  const [createLead, GetLeadResponse] = useCreateDealMutation();
-  const [updateLead, GetUpdateLeadResponse] = useUpdateDealMutation();
+  const [leadShow, setLeadShow] = useState(false);
+  const [selectedLead, setSelectedLead] = useState(formValue?._id ? formValue.lead : lead_id || "");
+  
   const getProduct = (data) => {
     console.log(data);
   };
-  const [leadShow, setLeadShow] = useState(false);
-  const [selectedLead, setSelectedLead] = useState(formValue?._id ? formValue.lead : initialValues.lead);
-  const handleCancel = () => {
-    navigate("/deals");
-  };
-   const {
-        data: leadData,
-        isLoading: isLoadingLeadData,
-        isFetching: fetchingLeadData,
-        error: leadDataError,
-      } = useGetLeadDetailsQuery(selectedLead ? { _id: selectedLead } : skipToken, {
-        skip: !selectedLead,
-      });
-    
+
+  const {
+    data: leadData,
+    isLoading: isLoadingLeadData,
+    isFetching: fetchingLeadData,
+    error: leadDataError,
+  } = useGetLeadDetailsQuery(selectedLead ? { _id: selectedLead } : skipToken, {
+    skip: !selectedLead,
+  });
 
   return (
     <div className="flex min-h-full flex-1 flex-col   ">
@@ -162,15 +223,20 @@ const CreateDeal = ({ formValue, performCancel, lead_id }) => {
       <div className=" sm:mx-auto w-full ">
         <Formik
           initialValues={formValue?._id ? {
-            ...formValue,
+            dealType: formValue.dealType || "",
+            dealStages: formValue.dealStages || "",
+            currencyType: formValue.currencyType || "",
+            dealValue: formValue.dealValue || "",
+            product: formValue.product || [],
+            lead: formValue.lead || "",
+            totalWithDiscount: formValue.totalWithDiscount || "",
             ...(formValue.dynamicFields || {})
           } : initialValues}
           validationSchema={validationSchema}
-          onSubmit={(values) =>
-            handleSubmit(values, createLead, formValue, updateLead, user, dynamicFields)
-          }
+          onSubmit={handleSubmit}
+          enableReinitialize={true}
         >
-          {({ isSubmitting, errors, values }) => (
+          {({ isSubmitting, errors, values, setFieldValue }) => (
             <>
               <Form
                 className="grid grid-cols-1 gap-y-6 sm:grid-cols-2"
@@ -202,7 +268,10 @@ const CreateDeal = ({ formValue, performCancel, lead_id }) => {
 
                 {leadShow && (
                   <LeadPopUp
-                  setSelectedLead={setSelectedLead}
+                  setSelectedLead={(lead) => {
+                    setSelectedLead(lead);
+                    setFieldValue('lead', lead);
+                  }}
                   performCancel={() => setLeadShow(false)}
                   />
                 )}

@@ -49,6 +49,7 @@ const allApi = createApi({
 		"Company",
 		"User-Role",
 		"Product",
+		"ProductType",
 		"Deal",
 		"Company-Master",
 		"Quotation",
@@ -250,7 +251,7 @@ const allApi = createApi({
 				query: ({ _id }) => {
 					if (_id) {
 						return {
-							url: `/api/deals/detail/${_id}`,
+							url: `/deals/detail/${_id}`,
 							method: "GET",
 							headers: {
 								Accept: "application/json",
@@ -314,7 +315,7 @@ const allApi = createApi({
 			fetchTask: build.query({
 				query: ({ lead, filterString, filterObj, page }) => {
 					return {
-						url: `/api/tasks/?${lead ? lead : ""}${page}${filterObj}${filterString}`,
+						url: `/tasks/?${lead ? lead : ""}${page}${filterObj}${filterString}`,
 						method: "GET",
 						headers: {
 							Accept: "application/json",
@@ -360,7 +361,7 @@ const allApi = createApi({
 			fetchProduct: build.query({
 				query: ({ filterString, filterObj }) => {
 					return {
-						url: `/api/products/?${filterObj}${filterString}`,
+						url: `/products/?${filterObj}${filterString}`,
 						method: "GET",
 						headers: {
 							Accept: "application/json",
@@ -369,9 +370,10 @@ const allApi = createApi({
 						},
 					};
 				},
+				transformResponse: (response) => response?.data || [],
 				providesTags: (result = [], error, arg) =>
-					result?.length
-						? [...result?.map(({ _id }) => ({ type: "Product", _id })), "Product"]
+					Array.isArray(result) && result.length
+						? [...result.map(({ _id }) => ({ type: "Product", _id })), "Product"]
 						: ["Product"],
 			}),
 			fetchCompanyMaster: build.query({
@@ -413,7 +415,7 @@ const allApi = createApi({
 			}),
 			fetchDeal: build.query({
 				query: ({ lead_id, filterString, filterObj, page }) => {
-					const url = `/api/deals/?${lead_id}${filterObj}${filterString}${page}`;
+					const url = `/deals/?${lead_id}${filterObj}${filterString}${page}`;
 
 					return {
 						url,
@@ -423,6 +425,13 @@ const allApi = createApi({
 							Authorization: `Bearer ${localStorage.getItem("userToken")}`,
 							"Content-Type": "application/json",
 						},
+					};
+				},
+				transformResponse: (response) => {
+					const items = Array.isArray(response?.data) ? response.data : [];
+					return {
+						content: items,
+						totalElements: items.length,
 					};
 				},
 				providesTags: (result = [], error, arg) =>
@@ -457,7 +466,7 @@ const allApi = createApi({
 			}),
 			fetchCall: build.query({
 				query: ({ filterString, filterObj, page, lead_id }) => {
-					const url = `/api/calls/?${lead_id}${filterObj}${filterString}${page}`;
+					const url = `/calls/?${lead_id}${filterObj}${filterString}${page}`;
 
 					return {
 						url,
@@ -469,6 +478,9 @@ const allApi = createApi({
 						},
 					};
 				},
+				transformResponse: (response) => {
+					return response?.data || { content: [], totalElements: 0, pages: 0, currentPage: 0 };
+				},
 				providesTags: (result = [], error, arg) =>
 					result?.content?.length
 						? [...result?.content?.map(({ _id }) => ({ type: "Call", _id })), "Call"]
@@ -478,7 +490,7 @@ const allApi = createApi({
 				query: ({ _id }) => {
 					if (_id) {
 						return {
-							url: `/api/tasks/${_id}`,
+							url: `/tasks/${_id}`,
 							method: "GET",
 							headers: {
 								Accept: "application/json",
@@ -511,7 +523,7 @@ const allApi = createApi({
 				query: ({ _id }) => {
 					if (_id) {
 						return {
-							url: `/api/calls/${_id}`,
+							url: `/calls/${_id}`,
 							method: "GET",
 							headers: {
 								Accept: "application/json",
@@ -521,12 +533,13 @@ const allApi = createApi({
 						};
 					}
 				},
+				transformResponse: (response) => response?.data || null,
 			}),
 			getDeal: build.query({
 				query: ({ _id }) => {
 					if (_id) {
 						return {
-							url: `/api/deals/${_id}`,
+							url: `/deals/${_id}`,
 							method: "GET",
 							headers: {
 								Accept: "application/json",
@@ -633,7 +646,7 @@ const allApi = createApi({
 			createDeal: build.mutation({
 				query: (createJobcardData) => {
 					return {
-						url: `/api/deals/`,
+						url: `/deals/`,
 						method: "POST",
 						body: createJobcardData,
 						headers: {
@@ -643,15 +656,15 @@ const allApi = createApi({
 						},
 					};
 				},
-				invalidatesTags: (result, error, arg) => [
-					{ type: "Deal", _id: arg._id },
-					{ type: "Activity", _id: arg._id },
+				invalidatesTags: [
+					{ type: "Deal" },
+					{ type: "Activity" },
 				],
 			}),
 			updateDeal: build.mutation({
 				query: (data) => {
 					return {
-						url: `/api/deals/${data?._id}`,
+						url: `/deals/${data?._id}`,
 						method: "PUT",
 						body: data,
 						headers: {
@@ -662,8 +675,8 @@ const allApi = createApi({
 					};
 				},
 				invalidatesTags: (result, error, arg) => [
-					{ type: "Deal", _id: arg._id },
-					{ type: "Activity", _id: arg._id },
+					{ type: "Deal" },
+					{ type: "Activity" },
 				],
 			}),
 			updateMeeting: build.mutation({
@@ -731,7 +744,7 @@ const allApi = createApi({
 			updateCall: build.mutation({
 				query: (data) => {
 					return {
-						url: `/api/calls/${data?._id}`,
+						url: `/calls/${data?._id}`,
 						method: "PUT",
 						body: data,
 						headers: {
@@ -749,7 +762,7 @@ const allApi = createApi({
 			deleteCall: build.mutation({
 				query: (data) => {
 					return {
-						url: `/api/calls/${data?._id}`,
+						url: `/calls/${data?._id}`,
 						method: "DELETE",
 						headers: {
 							Accept: "application/json",
@@ -766,7 +779,7 @@ const allApi = createApi({
 			createCall: build.mutation({
 				query: (data) => {
 					return {
-						url: `/api/calls/`,
+						url: `/calls/`,
 						method: "POST",
 						body: data,
 						headers: {
@@ -777,8 +790,8 @@ const allApi = createApi({
 					};
 				},
 				invalidatesTags: (result, error, arg) => [
-					{ type: "Call", _id: arg._id },
-					{ type: "Activity", _id: arg._id },
+					"Call",
+					{ type: "Activity", _id: arg?.lead },
 				],
 			}),
 			createColumns: build.mutation({
@@ -954,7 +967,7 @@ const allApi = createApi({
 			deleteDeals: build.mutation({
 				query: (data) => {
 					return {
-						url: `/api/deals/${data?._id}`,
+						url: `/deals/${data?._id}`,
 						method: "DELETE",
 						headers: {
 							Accept: "application/json",
@@ -1004,7 +1017,7 @@ const allApi = createApi({
 			createTask: build.mutation({
 				query: (createJobcardData) => {
 					return {
-						url: `/api/tasks/`,
+						url: `/tasks/`,
 						method: "POST",
 						body: createJobcardData,
 						headers: {
@@ -1019,7 +1032,7 @@ const allApi = createApi({
 			updateTask: build.mutation({
 				query: (data) => {
 					return {
-						url: `/api/tasks/${data?._id}`,
+						url: `/tasks/${data?._id}`,
 						method: "PUT",
 						body: data,
 						headers: {
@@ -1039,7 +1052,7 @@ const allApi = createApi({
 			deleteTask: build.mutation({
 				query: (data) => {
 					return {
-						url: `/api/tasks/${data?._id}`,
+						url: `/tasks/${data?._id}`,
 						method: "DELETE",
 						headers: {
 							Accept: "application/json",
@@ -1116,7 +1129,7 @@ const allApi = createApi({
 			updateProduct: build.mutation({
 				query: (data) => {
 					return {
-						url: `/api/products/${data?._id}`,
+						url: `/products/${data?._id}`,
 						method: "PUT",
 						body: data,
 						headers: {
@@ -1126,7 +1139,7 @@ const allApi = createApi({
 						},
 					};
 				},
-				invalidatesTags: (result, error, arg) => [{ type: "Product", _id: arg._id }],
+				invalidatesTags: (result, error, arg) => ["Product"],
 			}),
 			updateRating: build.mutation({
 				query: (data) => {
@@ -1189,7 +1202,7 @@ const allApi = createApi({
 			deleteProduct: build.mutation({
 				query: (data) => {
 					return {
-						url: `/api/products/${data?._id}`,
+						url: `/products/${data?._id}`,
 						method: "DELETE",
 						headers: {
 							Accept: "application/json",
@@ -1198,7 +1211,7 @@ const allApi = createApi({
 						},
 					};
 				},
-				invalidatesTags: (result, error, arg) => [{ type: "Product", _id: arg._id }],
+				invalidatesTags: () => ["Product"],
 			}),
 			createLeadStatus: build.mutation({
 				query: (createJobcardData) => {
@@ -1267,7 +1280,7 @@ const allApi = createApi({
 			createProducts: build.mutation({
 				query: (createJobcardData) => {
 					return {
-						url: `/api/products/`,
+						url: `/products/`,
 						method: "POST",
 						body: createJobcardData,
 						headers: {
@@ -1277,7 +1290,7 @@ const allApi = createApi({
 						},
 					};
 				},
-				invalidatesTags: (result, error, arg) => [{ type: "Product", _id: arg._id }],
+				invalidatesTags: () => ["Product"],
 			}),
 			fetchStatsCountCreatedAt: build.query({
 				query: ({ filterString, filterObj }) => {
@@ -2388,7 +2401,7 @@ const allApi = createApi({
 			fetchProductType: build.query({
 				query: () => {
 					return {
-						url: `/api/product-type/`,
+						url: `/product-type/`,
 						method: "GET",
 						headers: {
 							Accept: "application/json",
@@ -2397,10 +2410,11 @@ const allApi = createApi({
 						},
 					};
 				},
+				transformResponse: (response) => response?.data || [],
 				providesTags: (result = [], error, arg) =>
-					result?.length
+					Array.isArray(result) && result.length
 						? [
-							...result?.map(({ _id }) => ({ type: "ProductType", _id })),
+							...result.map(({ _id }) => ({ type: "ProductType", _id })),
 							"ProductType",
 						]
 						: ["ProductType"],
@@ -2408,7 +2422,7 @@ const allApi = createApi({
 			createProductType: build.mutation({
 				query: (data) => {
 					return {
-						url: `/api/product-type`,
+						url: `/product-type`,
 						method: "POST",
 						body: data,
 						headers: {
@@ -2418,19 +2432,13 @@ const allApi = createApi({
 						},
 					};
 				},
-				invalidatesTags: (result = [], error, arg) =>
-					result?.length
-						? [
-							...result?.map(({ _id }) => ({ type: "ProductType", _id })),
-							"ProductType",
-						]
-						: ["ProductType"],
+				invalidatesTags: ["ProductType"],
 			}),
 			getProductType: build.query({
 				query: ({ _id }) => {
 					if (_id) {
 						return {
-							url: `/api/product-type/${_id}`,
+							url: `/product-type/${_id}`,
 							method: "GET",
 							headers: {
 								Accept: "application/json",
@@ -2440,11 +2448,12 @@ const allApi = createApi({
 						};
 					}
 				},
+				transformResponse: (response) => response?.data || null,
 			}),
 			updateProductType: build.mutation({
 				query: (data) => {
 					return {
-						url: `/api/product-type/${data?._id}`,
+						url: `/product-type/${data?._id}`,
 						method: "PUT",
 						body: data,
 						headers: {
@@ -2459,7 +2468,7 @@ const allApi = createApi({
 			deleteProductType: build.mutation({
 				query: (data) => {
 					return {
-						url: `/api/product-type/${data?._id}`,
+						url: `/product-type/${data?._id}`,
 						method: "DELETE",
 						headers: {
 							Accept: "application/json",

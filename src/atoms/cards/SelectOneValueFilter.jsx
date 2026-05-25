@@ -42,6 +42,29 @@ const StyledButton = styled(Button)`
   }
 `;
 
+const DropdownWrapper = styled.div`
+  display: flex;
+  flex-direction: column;
+  margin: 10px 0;
+`;
+
+const Label = styled.label`
+  margin-bottom: 5px;
+  font-weight: bold;
+`;
+
+const CustomValueInput = styled.input`
+  padding: 3px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background-color: white;
+
+  &:focus {
+    outline: none;
+    border-color: #007bff;
+  }
+`;
+
 const SelectOneValueFilter = ({
   setFilterUltimate,
   nameKey,
@@ -50,8 +73,10 @@ const SelectOneValueFilter = ({
   label,
   admin,
   onClose,
+  allowCustomValue = false,
 }) => {
   const [dropdownSelection, setDropdownSelection] = useState("");
+  const customOptionsId = `${nameKey}-filter-options`.replace(/[^a-zA-Z0-9_-]/g, "-");
 
   const handleDropdownChange = (value) => {
     setFilterUltimate((prevState) => ({
@@ -59,6 +84,14 @@ const SelectOneValueFilter = ({
       [nameKey]: value,
     }));
     onClose?.();
+  };
+
+  const handleCustomValueChange = (value) => {
+    setDropdownSelection(value);
+    setFilterUltimate((prevState) => ({
+      ...prevState,
+      [nameKey]: value,
+    }));
   };
 
   const handleReset = () => {
@@ -72,7 +105,25 @@ const SelectOneValueFilter = ({
   SelectDropDownForAdmin;
   return (
     <StyledCard title={label ? `Select a ${label}` : `Select a ${nameKey}`}>
-      {admin ? (
+      {allowCustomValue ? (
+        <DropdownWrapper>
+          {label && <Label>{label ? `Add a ${label}` : `Add a ${nameKey}`}</Label>}
+          <CustomValueInput
+            list={customOptionsId}
+            value={filterUltimate[nameKey] ?? dropdownSelection}
+            onChange={(e) => handleCustomValueChange(e.target.value)}
+            placeholder={label ? `Select a ${label}` : `Select a ${nameKey}`}
+          />
+          <datalist id={customOptionsId}>
+            {(Array.isArray(array) ? array : []).map((option, index) => (
+              <option
+                key={index}
+                value={typeof option === "object" && option !== null ? option.value : option}
+              />
+            ))}
+          </datalist>
+        </DropdownWrapper>
+      ) : admin ? (
         <SelectDropDownForAdmin
           options={array}
           selected={filterUltimate[nameKey]}

@@ -21,6 +21,7 @@ import { priceTypeArray, productType } from "../../../atoms/State";
 import FormButtons from "../../../atoms/button/FormButtons";
 import DynamicFieldRenderer from "../../../components/dynamic-fields/DynamicFieldRenderer";
 import { useFetchDynamicFieldsByModuleQuery } from "../../../features/allApi";
+import { CreateFormCard, CreateFormForm } from "../../../components/forms/CreateFormShell";
 
 const CreateProduct = ({ formValue, performCancel, lead }) => {
   const handleSubmit = (values, createLead, formValue, updateLead, user, dynamicFields) => {
@@ -117,9 +118,8 @@ const CreateProduct = ({ formValue, performCancel, lead }) => {
           }
         >
           {({ isSubmitting, errors, values, setFieldValue }) => (
-            <>
-              <Form>
-                <div className="grid grid-cols-1 gap-y-6 sm:grid-cols-2" style={{ gap: "1rem" }}>
+            <CreateFormCard>
+              <CreateFormForm>
                   <InputField name={"name"} label={"Product Name"} />
                   <div>
                     <label htmlFor="productType" className="block text-sm font-medium text-gray-700">Product Type</label>
@@ -175,16 +175,15 @@ const CreateProduct = ({ formValue, performCancel, lead }) => {
                       />
                     </>
                   )}
-                </div>
-                <div className="col-span-2 flex justify-end mt-6">
+                <div className="col-span-2 flex justify-end mt-8 gap-3">
                   <FormButtons
                     isLoading={GetLeadResponse?.isLoading || GetUpdateLeadResponse?.isLoading}
                     onCancel={handleCancel}
                     isUpdate={!!formValue?._id}
                   />
                 </div>
-              </Form>
-            </>
+              </CreateFormForm>
+            </CreateFormCard>
           )}
         </Formik>
       </div>

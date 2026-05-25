@@ -36,6 +36,7 @@ import { skipToken } from "@reduxjs/toolkit/query";
 import FormButtons from '../../../atoms/button/FormButtons';
 import DynamicFieldRenderer from "../../../components/dynamic-fields/DynamicFieldRenderer";
 import { useFetchDynamicFieldsByModuleQuery } from "../../../features/allApi";
+import { CreateFormCard, CreateFormForm } from "../../../components/forms/CreateFormShell";
 
 const objectIdPattern = /^[0-9a-fA-F]{24}$/;
 
@@ -237,11 +238,8 @@ const CreateDeal = ({ formValue, performCancel: externalPerformCancel, lead_id }
           enableReinitialize={true}
         >
           {({ isSubmitting, errors, values, setFieldValue }) => (
-            <>
-              <Form
-                className="grid grid-cols-1 gap-y-6 sm:grid-cols-2"
-                style={{ gap: "1rem" }}
-              >
+            <CreateFormCard>
+              <CreateFormForm>
                 {console.log(FinalTotal(values?.product))}
 
                 {lead_id ? null : (
@@ -314,16 +312,15 @@ const CreateDeal = ({ formValue, performCancel: externalPerformCancel, lead_id }
                   </>
                 )}
 
-                <div className="col-span-2 flex justify-end mt-6">
+                <div className="col-span-2 flex justify-end mt-8 gap-3">
                 <FormButtons
                   isLoading={GetLeadResponse?.isLoading || GetUpdateLeadResponse?.isLoading}
                   onCancel={handleCancel}
                   isUpdate={!!formValue?._id}
                 />
               </div>
-              </Form>
-              
-            </>
+              </CreateFormForm>
+            </CreateFormCard>
           )}
         </Formik>
         {modelShow && <MainProduct performCancel={performCancel2} />}

@@ -27,6 +27,7 @@ import { checkAccess } from "../../../atoms/static";
 import FormButtons from "../../../atoms/button/FormButtons";
 import DynamicFieldRenderer from "../../../components/dynamic-fields/DynamicFieldRenderer";
 import { useFetchDynamicFieldsByModuleQuery } from "../../../features/allApi";
+import { CreateFormCard, CreateFormForm } from "../../../components/forms/CreateFormShell";
 
 
 
@@ -207,8 +208,8 @@ const CreateTask = ({ formValue, performCancel, goTo, skipApi, onFormSubmit }) =
           }}
         >
           {({ isSubmitting, errors, values, setFieldValue }) => (
-            <Form>
-              <div className="grid grid-cols-1 gap-y-6 sm:grid-cols-2" style={{ gap: "1rem" }}>
+            <CreateFormCard>
+              <CreateFormForm>
                 {console.log(errors)}
                 {console.log(values)}
 
@@ -246,7 +247,7 @@ const CreateTask = ({ formValue, performCancel, goTo, skipApi, onFormSubmit }) =
                             { title: "", isDone: false, assignedTo: "" },
                           ]);
                         }}
-                        className="border border-[#c8dafc] bg-white text-[#0b6bf4] rounded-md px-3 py-1.5 font-semibold cursor-pointer"
+                        className="inline-flex items-center justify-center rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
                       >
                         + Add Subtask
                       </button>
@@ -296,7 +297,6 @@ const CreateTask = ({ formValue, performCancel, goTo, skipApi, onFormSubmit }) =
                     />
                   </>
                 )}
-              </div>
               <div className="col-span-2 flex justify-end mt-8 gap-3">
                 <FormButtons
                   isLoading={GetLeadResponse?.isLoading || GetUpdateLeadResponse?.isLoading}
@@ -304,7 +304,8 @@ const CreateTask = ({ formValue, performCancel, goTo, skipApi, onFormSubmit }) =
                   isUpdate={!!formValue?._id}
                 />
               </div>
-            </Form>
+              </CreateFormForm>
+            </CreateFormCard>
           )}
         </Formik>
       </div>

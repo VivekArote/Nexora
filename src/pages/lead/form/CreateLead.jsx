@@ -31,24 +31,7 @@ import FormButtons from "../../../atoms/button/FormButtons";
 import MainTypeOfBuyer from "../../typeOfBuyer/form/MainTypeOfBuyer";
 import MainIndustryType from "../../industry-type/form/MainIndustryType";
 import DynamicFieldRenderer from "../../../components/dynamic-fields/DynamicFieldRenderer";
-
-const PlusButton = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  background-color: #0b6bf4;
-  color: white;
-  border-radius: 5px;
-  cursor: pointer;
-  margin: 0.5rem;
-  font-size: 1.2rem;
-
-  &:hover {
-    background-color: #085acb;
-  }
-`;
+import { CreateInlineActionButton } from "../../../components/forms/CreateFormShell";
 
 const Card = styled.div`
   background: #ffffff;
@@ -512,12 +495,12 @@ const CreateLead = ({ formValue, performCancel, skipApi, onFormSubmit }) => {
                   >
                     Type Of Buyer
                   </label>
-                  <PlusButton
+                  <CreateInlineActionButton
                     onClick={() => setShowTypeOfBuyerModal(true)}
                     title="Create Type of Buyer"
                   >
                     +
-                  </PlusButton>
+                  </CreateInlineActionButton>
                 </div>
                 <SelectButtonWithId
                   required={false}
@@ -536,12 +519,12 @@ const CreateLead = ({ formValue, performCancel, skipApi, onFormSubmit }) => {
                   >
                     Industry Type
                   </label>
-                  <PlusButton
+                  <CreateInlineActionButton
                     onClick={() => setShowIndustryTypeModal(true)}
                     title="Create Industry Type"
                   >
                     +
-                  </PlusButton>
+                  </CreateInlineActionButton>
                 </div>
                 <SelectButtonWithId
                   required={false}

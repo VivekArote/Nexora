@@ -32,6 +32,7 @@ import { skipToken } from "@reduxjs/toolkit/query";
 import FormButtons from "../../../atoms/button/FormButtons";
 import DynamicFieldRenderer from "../../../components/dynamic-fields/DynamicFieldRenderer";
 import { useFetchDynamicFieldsByModuleQuery } from "../../../features/allApi";
+import { CreateFormCard, CreateFormForm } from "../../../components/forms/CreateFormShell";
 const handleSubmit = (values, createLead, formValue, updateLead, user, skipApi, onFormSubmit) => {
 	if (values?.lead) {
 		if (formValue?._id) {
@@ -243,13 +244,9 @@ const CreateMeeting = ({ formValue, performCancel, lead_id, skipApi, onFormSubmi
 					}}
 				>
 					{({ isSubmitting, errors, values }) => (
-						<>
-							<Form>
+						<CreateFormCard>
+							<CreateFormForm>
 								<AutoSelectMeetingPlatform />
-								<div
-									className="grid grid-cols-1 gap-y-6 sm:grid-cols-2"
-									style={{ gap: "1rem" }}
-								>
 									{lead_id ? null : (
 										<>
 											<div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
@@ -345,16 +342,15 @@ const CreateMeeting = ({ formValue, performCancel, lead_id, skipApi, onFormSubmi
 									{/* Dynamic Fields Section */}
 									
 									
-								</div>
-								<div className="col-span-2 flex justify-end mt-6">
+								<div className="col-span-2 flex justify-end mt-8 gap-3">
 									<FormButtons
 										isLoading={GetLeadResponse?.isLoading || GetUpdateLeadResponse?.isLoading}
 										onCancel={handleCancel}
 										isUpdate={!!formValue?._id}
 									/>
 								</div>
-							</Form>
-						</>
+							</CreateFormForm>
+						</CreateFormCard>
 					)}
 				</Formik>
 			</div>

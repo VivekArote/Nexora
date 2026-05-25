@@ -14,11 +14,13 @@ import FormHeader from "../../components/moduleHeaders/FormHeader";
 import InputField from "../../atoms/input/InputField";
 import DatePickerField from "../../atoms/input/DatePickerField";
 import EResponse from "../../atoms/response/EResponse";
+import FormButtons from "../../atoms/button/FormButtons";
 import { useSelector } from "react-redux";
 import moment from "moment";
 import MultipleFileUpload from "../../atoms/button/MultipleFileUpload";
 import DynamicFieldRenderer from "../../components/dynamic-fields/DynamicFieldRenderer";
 import { useFetchDynamicFieldsByModuleQuery } from "../../features/allApi";
+import { CreateFormCard, CreateFormForm } from "../../components/forms/CreateFormShell";
 
 // Custom select field component for objects with label/value
 const SelectField = ({ name, label, options, required }) => {
@@ -30,19 +32,13 @@ const SelectField = ({ name, label, options, required }) => {
       >
         {label || "Label"}
       </label>
-      <Field name={name}>
-        {({ field, form }) => (
-          <Select
-            id={name}
-            {...field}
-            onChange={(value) => form.setFieldValue(name, value)}
-            onBlur={() => form.setFieldTouched(name, true)}
-            placeholder={`Select ${label}`}
-            className="block w-full"
-            options={options}
-            required={required}
-          />
-        )}
+      <Field as="select" id={name} name={name} required={required} className="block w-full">
+        <option value="">Select {label}</option>
+        {options?.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
       </Field>
       <ErrorMessage
         name={name}
@@ -467,11 +463,8 @@ const CreateTicket = ({ formData }) => {
             }, [values.priority, setFieldValue]);
             
             return (
-              <Form>
-                <div
-                  className="grid grid-cols-1 gap-y-6 sm:grid-cols-2"
-                  style={{ gap: "1rem" }}
-                >
+                    <CreateFormCard>
+                      <CreateFormForm>
                   <InputField  name="subject" label="Subject" />
 
                   <SelectField
@@ -584,39 +577,15 @@ const CreateTicket = ({ formData }) => {
                       />
                     </>
                   )}
+                <div className="col-span-2 flex justify-end mt-8 gap-3">
+                  <FormButtons
+                    isLoading={createResponse?.isLoading || updateResponse?.isLoading}
+                    onCancel={handleCancel}
+                    isUpdate={!!formData?._id}
+                  />
                 </div>
-
-                <div
-                  className="flex justify-end gap-2 mt-6"
-                >
-                  <Popconfirm
-                    title="Are you sure you want to cancel?"
-                    description="Unsaved changes will be lost."
-                    onConfirm={handleCancel}
-                    okText="Yes"
-                    cancelText="No"
-                    okButtonProps={{ danger: true }}
-                  >
-                    <button
-                      type="button"
-                      className="px-4 py-2 text-sm font-medium rounded bg-red-600 text-white hover:bg-red-500 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
-                    >
-                      Cancel
-                    </button>
-                  </Popconfirm>
-                  <button
-                    type="submit"
-                    disabled={isSubmitting}
-                    className="px-4 py-2 text-sm font-medium rounded bg-indigo-600 text-white hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:opacity-50"
-                  >
-                    {createResponse?.isLoading || updateResponse?.isLoading
-                      ? "Submitting..."
-                      : formData?._id
-                      ? "Update"
-                      : "Submit"}
-                  </button>
-                </div>
-              </Form>
+              </CreateFormForm>
+            </CreateFormCard>
             );
           }}
         </Formik>

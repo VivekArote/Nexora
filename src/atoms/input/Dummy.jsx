@@ -2,8 +2,8 @@ import React from 'react'
 
 const Dummy = ({span}) => {
   return (
-    <div style={{span:span?span:"2"}}>
-      
+    <div className={span ? `sm:col-span-${span}` : ""}>
+
     </div>
   )
 }

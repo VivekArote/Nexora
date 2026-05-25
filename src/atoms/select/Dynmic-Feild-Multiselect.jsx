@@ -53,7 +53,7 @@ const DynamicFieldMultiselect = ({
             </select>
             <div className="flex flex-wrap gap-2 mt-2">
               {Array.isArray(form?.values[name]) && form.values[name].map((id, index) => (
-                <div key={index} className="flex items-center bg-gray-200 rounded-md p-1">
+                <div key={index} className="flex items-center rounded-md border border-slate-300 bg-slate-100 px-2 py-1 text-sm text-slate-700">
                   <span>{id}</span>
                   <button
                     type="button"

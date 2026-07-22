@@ -1,0 +1,13 @@
+import User from "./user.model.js";
+
+export const findByEmail = async (email) => {
+  return await User.findOne({ email });
+};
+
+export const createUser = async (userData) => {
+  return await User.create(userData);
+};
+
+export const findById = async (id) => {
+  return await User.findById(id).select("-password");
+};
